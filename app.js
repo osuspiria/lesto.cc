@@ -203,37 +203,24 @@
       feedIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) more(); }, { root: modal, rootMargin: '600px 0px' });
       feedIO.observe(sen);
     } else while (n < L.length) more();
-    oil();
+    oil(modal.querySelector('article'));
   }
 
-  // óleo de motor a escorrer: canvas leve com filtro "gooey" (SVG), desaparece em poucos segundos
-  function oil() {
-    const still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // sem movimento: pingos parados que só desvanecem
-    if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>');
-    const cv = document.createElement('canvas'); cv.className = 'oil';
-    const w = cv.width = Math.min(window.innerWidth, 900), h = cv.height = Math.round(window.innerHeight * 0.7);
-    modal.appendChild(cv);
-    const ctx = cv.getContext('2d');
-    const strands = Array.from({ length: Math.max(6, Math.round(w / 55)) }, () => ({ x: Math.random() * w, r: 5 + Math.random() * 9, y: 0, v: 40 + Math.random() * 70, delay: Math.random() * 0.9, max: h * (0.25 + Math.random() * 0.7) }));
-    const T = 7, t0 = performance.now(); let band = 0, prev = t0;
-    if (still) strands.forEach((d) => { d.y = d.max * 0.6; d.delay = 0; });
-    const frame = (now) => {
-      const s = (now - t0) / 1000, dt = Math.min(0.05, (now - prev) / 1000); prev = now;
-      if (s > T || modal.hidden || !cv.isConnected) { cv.remove(); oilRaf = 0; return; }
-      ctx.clearRect(0, 0, w, h);
-      band = still ? 26 : Math.min(26, s * 30);
-      ctx.fillStyle = '#6b3a0c';
-      ctx.fillRect(0, 0, w, band);
-      strands.forEach((d) => {
-        const e = s - d.delay; if (e <= 0) return;
-        if (!still) d.y = Math.min(d.max, d.y + d.v * (1 - d.y / (d.max + 40)) * dt);
-        ctx.fillRect(d.x - d.r * 0.45, 0, d.r * 0.9, d.y);
-        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
-      });
-      cv.style.opacity = s < 4 ? 0.9 : Math.max(0, 0.9 * (1 - (s - 4) / (T - 4)));
-      oilRaf = requestAnimationFrame(frame);
+  // óleo a ressumar: óleo de motor diesel usado (preto, brilhante) a aparecer devagar nos cantos de cima da janela,
+  // como quem passa por uma junta. Fica lá (não desaparece). Com animações reduzidas aparece já no estado final.
+  function oil(art) {
+    if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter></svg>');
+    const R = (a, b) => a + Math.random() * (b - a);
+    const side = (k) => {
+      const at = (x) => (k === 'l' ? `left:${x}px` : `right:${x}px`);
+      let h = `<i class="pool" style="${at(-2)};--w:${R(30, 44)}px;--hh:${R(14, 22)}px;--d:${R(0, 2)}s"></i>`;
+      // gotas ao longo da aresta de cima, perto do canto
+      for (let i = 0; i < 3; i++) h += `<i class="bead" style="${at(R(18, 90))};--s:${R(6, 11)}px;--d:${R(3, 14)}s"></i>`;
+      // fios a descer pela aresta lateral
+      for (let i = 0; i < 2; i++) h += `<i class="run" style="${at(R(0, 10))};--w:${R(4, 7)}px;--h:${R(18, 45)}%;--max:${R(90, 220)}px;--d:${R(4, 12)}s;--t:${R(30, 55)}s"><b></b></i>`;
+      return h;
     };
-    oilRaf = requestAnimationFrame(frame);
+    art.insertAdjacentHTML('afterbegin', `<div class="seep${matchMedia('(prefers-reduced-motion: reduce)').matches ? ' still' : ''}" aria-hidden="true">${side('l')}${side('r')}</div>`);
   }
   function close() { feedIO && feedIO.disconnect(); feedIO = null; cancelAnimationFrame(oilRaf); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
