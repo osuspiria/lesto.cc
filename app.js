@@ -18,7 +18,7 @@
   let pos = {}, z = 10, width = 0, drag = null;
 
   const logSorted = () => [...(D.log || [])].sort((x, y) => String(y.quando).localeCompare(String(x.quando)));
-  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', ...(logSorted().length ? ['log'] : [])];
+  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', 'log'];
   const cardW = (id) => Math.min(W[id] || 250, Math.max(200, width - 48));
 
   const photosOf = (p) => [...(p.foto ? [p.foto] : []), ...(p.fotos || [])].filter(Boolean);
@@ -41,9 +41,9 @@
       return `<div class="pad"><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
     }
     if (id === 'log') {
-      const L = logSorted(), last = L[0], lph = photosOf(last);
+      const L = logSorted(), last = L[0] || {}, lph = photosOf(last);
       const lc = lph[0] || (videosOf(last)[0] ? `https://i.ytimg.com/vi/${videosOf(last)[0]}/hqdefault.jpg` : '');
-      return `<div class="pad">${lc ? `<div class="slides"><img class="on" src="${esc(lc)}" alt="log" draggable="false" loading="lazy"></div>` : ''}<div class="meta"><span>${esc(tr(last.data))}</span><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span></div><h3>log</h3></div>`;
+      return `<div class="pad">${lc ? `<div class="slides"><img class="on" src="${esc(lc)}" alt="log" draggable="false" loading="lazy"></div>` : ''}<div class="meta"><span>${esc(tr(last.data)) || (lang === 'pt' ? 'em breve' : 'soon')}</span><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span></div><h3>log</h3></div>`;
     }
     const p = D.projetos[+id.slice(1)];
     const ph = photosOf(p), vs = videosOf(p);
@@ -208,28 +208,29 @@
 
   // óleo de motor a escorrer: canvas leve com filtro "gooey" (SVG), desaparece em poucos segundos
   function oil() {
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const still = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); // sem movimento: pingos parados que só desvanecem
     if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>');
     const cv = document.createElement('canvas'); cv.className = 'oil';
     const w = cv.width = Math.min(window.innerWidth, 900), h = cv.height = Math.round(window.innerHeight * 0.7);
     modal.appendChild(cv);
     const ctx = cv.getContext('2d');
     const strands = Array.from({ length: Math.max(6, Math.round(w / 55)) }, () => ({ x: Math.random() * w, r: 5 + Math.random() * 9, y: 0, v: 40 + Math.random() * 70, delay: Math.random() * 0.9, max: h * (0.25 + Math.random() * 0.7) }));
-    const T = 5, t0 = performance.now(); let band = 0;
+    const T = 7, t0 = performance.now(); let band = 0, prev = t0;
+    if (still) strands.forEach((d) => { d.y = d.max * 0.6; d.delay = 0; });
     const frame = (now) => {
-      const s = (now - t0) / 1000;
+      const s = (now - t0) / 1000, dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       if (s > T || modal.hidden || !cv.isConnected) { cv.remove(); oilRaf = 0; return; }
       ctx.clearRect(0, 0, w, h);
-      band = Math.min(26, s * 30);
+      band = still ? 26 : Math.min(26, s * 30);
       ctx.fillStyle = '#6b3a0c';
       ctx.fillRect(0, 0, w, band);
       strands.forEach((d) => {
         const e = s - d.delay; if (e <= 0) return;
-        d.y = Math.min(d.max, d.y + d.v * (1 - d.y / (d.max + 40)) * 0.016);
+        if (!still) d.y = Math.min(d.max, d.y + d.v * (1 - d.y / (d.max + 40)) * dt);
         ctx.fillRect(d.x - d.r * 0.45, 0, d.r * 0.9, d.y);
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
       });
-      cv.style.opacity = s < 2.2 ? 0.85 : Math.max(0, 0.85 * (1 - (s - 2.2) / (T - 2.2)));
+      cv.style.opacity = s < 4 ? 0.9 : Math.max(0, 0.9 * (1 - (s - 4) / (T - 4)));
       oilRaf = requestAnimationFrame(frame);
     };
     oilRaf = requestAnimationFrame(frame);

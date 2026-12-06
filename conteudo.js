@@ -75,12 +75,6 @@ window.LESTO = {
 
   // diário: ordenado por "quando" (mais recente primeiro). Ver CLAUDE.md.
   log: [
-    {
-      data: { pt: '6 dezembro 2026', en: '6 december 2026' },
-      quando: '2026-12-06',
-      texto: { pt: 'bancada ligada. um dia de solda e café.', en: 'bench on. a day of solder and coffee.' },
-      fotos: [],
-      videos: []
-    }
+    // entradas: ver CLAUDE.md → "Acrescentar uma entrada ao log"
   ]
 };
