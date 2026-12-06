@@ -149,4 +149,3 @@ body.locked { overflow: hidden; }
 @keyframes oil-pool { from { transform: scale(0); transform-origin: top; } to { transform: scale(1); transform-origin: top; } }
 @keyframes oil-bead { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes oil-run { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.seep.still i { animation: none; }

@@ -207,7 +207,7 @@
   }
 
   // óleo a ressumar: óleo de motor diesel usado (preto, brilhante) a aparecer devagar nos cantos de cima da janela,
-  // como quem passa por uma junta. Fica lá (não desaparece). Com animações reduzidas aparece já no estado final.
+  // como quem passa por uma junta. Fica lá (não desaparece). É lento e pequeno, por isso anima também com animações reduzidas.
   function oil(art) {
     if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter></svg>');
     const R = (a, b) => a + Math.random() * (b - a);
@@ -220,7 +220,7 @@
       for (let i = 0; i < 2; i++) h += `<i class="run" style="${at(R(0, 10))};--w:${R(4, 7)}px;--h:${R(18, 45)}%;--max:${R(90, 220)}px;--d:${R(4, 12)}s;--t:${R(30, 55)}s"><b></b></i>`;
       return h;
     };
-    art.insertAdjacentHTML('afterbegin', `<div class="seep${matchMedia('(prefers-reduced-motion: reduce)').matches ? ' still' : ''}" aria-hidden="true">${side('l')}${side('r')}</div>`);
+    art.insertAdjacentHTML('afterbegin', `<div class="seep" aria-hidden="true">${side('l')}${side('r')}</div>`);
   }
   function close() { feedIO && feedIO.disconnect(); feedIO = null; cancelAnimationFrame(oilRaf); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
