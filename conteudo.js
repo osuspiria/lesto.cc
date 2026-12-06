@@ -71,5 +71,10 @@ window.LESTO = {
       com: 'coletivo kindergarten',
       link: '', fotos: ['fotos/pathos-0.jpg', 'fotos/pathos-1.jpg', 'fotos/pathos-2.jpg'], texto: { pt: '', en: '' }
     }
+  ],
+
+  // diário: ordenado por "quando" (mais recente primeiro). Ver CLAUDE.md.
+  log: [
+    // entradas: ver CLAUDE.md → "Acrescentar uma entrada ao log"
   ]
 };

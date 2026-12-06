@@ -17,7 +17,8 @@
   const W = { about: 340, contact: 300 };
   let pos = {}, z = 10, width = 0, drag = null;
 
-  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about'];
+  const logSorted = () => [...(D.log || [])].sort((x, y) => String(y.quando).localeCompare(String(x.quando)));
+  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', 'log'];
   const cardW = (id) => Math.min(W[id] || 250, Math.max(200, width - 48));
 
   const photosOf = (p) => [...(p.foto ? [p.foto] : []), ...(p.fotos || [])].filter(Boolean);
@@ -38,6 +39,11 @@
     if (id === 'about') {
       const s = D.sobre;
       return `<div class="pad"><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
+    }
+    if (id === 'log') {
+      const L = logSorted(), last = L[0] || {}, lph = photosOf(last);
+      const lc = lph[0] || (videosOf(last)[0] ? `https://i.ytimg.com/vi/${videosOf(last)[0]}/hqdefault.jpg` : '');
+      return `<div class="pad">${lc ? `<div class="slides"><img class="on" src="${esc(lc)}" alt="log" draggable="false" loading="lazy"></div>` : ''}<div class="meta"><span>${esc(tr(last.data)) || (lang === 'pt' ? 'em breve' : 'soon')}</span><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span></div><h3>log</h3></div>`;
     }
     const p = D.projetos[+id.slice(1)];
     const ph = photosOf(p), vs = videosOf(p);
@@ -136,7 +142,7 @@
   const end = (cancel) => () => {
     const d = drag; drag = null; if (!d) return;
     clearTimeout(d.timer); d.el.classList.remove('lifted');
-    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); }
+    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); else if (d.id === 'log') openLog(); }
     place();
   };
   window.addEventListener('pointerup', end(false));
@@ -172,7 +178,51 @@
     modal.hidden = false; document.body.classList.add('locked');
     modal.querySelector('[data-close]').focus();
   }
-  function close() { modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
+  // log: feed vertical, mais recente em cima, 10 entradas de cada vez
+  let feedIO = null, oilRaf = 0;
+  function openLog() {
+    const t = UI[lang], L = logSorted(), STEP = 10; let n = 0;
+    modal.innerHTML = `<article class="logfeed" role="dialog" aria-modal="true" aria-label="log">
+      <div class="row"><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span><button class="close" data-close>${t.close} ✕</button></div>
+      <h2>log</h2><div class="entries"></div><div class="sentinel"></div>
+    </article>`;
+    modal.hidden = false; document.body.classList.add('locked');
+    modal.querySelector('[data-close]').focus();
+    const box = modal.querySelector('.entries'), sen = modal.querySelector('.sentinel');
+    const entry = (e) => {
+      const ph = photosOf(e), vs = videosOf(e), texto = tr(e.texto);
+      return `<section class="entry"><div class="edate">${esc(tr(e.data))}</div>${texto ? texto.split(/\n\s*\n/).map((x) => `<p>${esc(x)}</p>`).join('') : ''}${vs.map(ytFrame).join('')}${ph.map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</section>`;
+    };
+    const more = () => {
+      box.insertAdjacentHTML('beforeend', L.slice(n, n + STEP).map(entry).join(''));
+      n += STEP;
+      if (n >= L.length) { feedIO && feedIO.disconnect(); sen.remove(); }
+    };
+    more();
+    if (n < L.length && 'IntersectionObserver' in window) {
+      feedIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) more(); }, { root: modal, rootMargin: '600px 0px' });
+      feedIO.observe(sen);
+    } else while (n < L.length) more();
+    oil(modal.querySelector('article'));
+  }
+
+  // óleo a ressumar: óleo de motor diesel usado (preto, brilhante) a aparecer devagar nos cantos de cima da janela,
+  // como quem passa por uma junta. Fica lá (não desaparece). É lento e pequeno, por isso anima também com animações reduzidas.
+  function oil(art) {
+    if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter></svg>');
+    const R = (a, b) => a + Math.random() * (b - a);
+    const side = (k) => {
+      const at = (x) => (k === 'l' ? `left:${x}px` : `right:${x}px`);
+      let h = `<i class="pool" style="${at(-2)};--w:${R(30, 44)}px;--hh:${R(14, 22)}px;--d:${R(0, 2)}s"></i>`;
+      // gotas ao longo da aresta de cima, perto do canto
+      for (let i = 0; i < 3; i++) h += `<i class="bead" style="${at(R(18, 90))};--s:${R(6, 11)}px;--d:${R(3, 14)}s"></i>`;
+      // fios a descer pela aresta lateral
+      for (let i = 0; i < 2; i++) h += `<i class="run" style="${at(R(0, 10))};--w:${R(4, 7)}px;--h:${R(18, 45)}%;--max:${R(90, 220)}px;--d:${R(4, 12)}s;--t:${R(30, 55)}s"><b></b></i>`;
+      return h;
+    };
+    art.insertAdjacentHTML('afterbegin', `<div class="seep" aria-hidden="true">${side('l')}${side('r')}</div>`);
+  }
+  function close() { feedIO && feedIO.disconnect(); feedIO = null; cancelAnimationFrame(oilRaf); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
   // ao voltar de outro site (botão retroceder / outro separador) o telemóvel pode ter largado as imagens da janela:

@@ -106,6 +106,11 @@ a.yt { display: block; }
 .modal dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 15px; border-top: 2px solid var(--fg); padding-top: 16px; }
 .modal dt { color: var(--muted); }
 .modal dd { margin: 0; }
+/* log */
+.modal .entry { display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 2px solid var(--fg); }
+.modal .entries { display: flex; flex-direction: column; gap: 28px; }
+.modal .edate { font: 600 13px ui-monospace, Menlo, monospace; color: var(--muted); }
+.modal .sentinel { height: 1px; }
 body.locked { overflow: hidden; }
 
 /* bicho + multímetro */
@@ -131,3 +136,16 @@ body.locked { overflow: hidden; }
   .keys { width: 100%; flex: 1 1 100%; flex-wrap: wrap; }
   .key { flex: 1 1 auto; height: 42px; }
 }
+
+/* log: óleo diesel usado a ressumar nos cantos de cima */
+.modal article.logfeed { position: relative; --oil: #0b0a09; --oil-hi: rgba(255,255,255,.28); }
+[data-theme="dark"] .modal article.logfeed { --oil: linear-gradient(100deg, #000 40%, #3a3631 55%, #000 70%); --oil-hi: rgba(255,255,255,.6); }
+.seep { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; filter: url(#oil-goo); }
+.seep i { position: absolute; top: -2px; display: block; background: radial-gradient(circle at 35% 30%, var(--oil-hi), transparent 22%), var(--oil); animation: var(--t, 14s) cubic-bezier(.2,.6,.3,1) var(--d) both; }
+.seep .pool { width: var(--w); height: var(--hh); border-radius: 0 0 60% 55% / 0 0 100% 90%; animation-name: oil-pool; animation-duration: 18s; }
+.seep .bead { width: var(--s); height: var(--s); border-radius: 50%; animation-name: oil-bead; animation-duration: 16s; }
+.seep .run { width: var(--w); height: min(var(--h), var(--max)); border-radius: 0 0 50% 50%; transform-origin: top; animation-name: oil-run; }
+.seep .run b { position: absolute; left: 50%; bottom: -4px; width: calc(var(--w) * 1.9); aspect-ratio: 1; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: inherit; transform: translateX(-50%); }
+@keyframes oil-pool { from { transform: scale(0); transform-origin: top; } to { transform: scale(1); transform-origin: top; } }
+@keyframes oil-bead { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes oil-run { from { transform: scaleY(0); } to { transform: scaleY(1); } }
