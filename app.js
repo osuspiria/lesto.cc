@@ -183,7 +183,7 @@
   function openLog() {
     const t = UI[lang], L = logSorted(), STEP = 10; let n = 0;
     modal.innerHTML = `<article class="logfeed" role="dialog" aria-modal="true" aria-label="log">
-      <div class="row"><span>${L.length} ${lang === 'pt' ? 'entradas' : 'entries'}</span><button class="close" data-close>${t.close} ✕</button></div>
+      <div class="row"><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span><button class="close" data-close>${t.close} ✕</button></div>
       <h2>log</h2><div class="entries"></div><div class="sentinel"></div>
     </article>`;
     modal.hidden = false; document.body.classList.add('locked');
