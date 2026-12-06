@@ -30,6 +30,21 @@ Quando o Oleg disser "acrescenta um cartão…":
 6. Testa localmente abrindo `index.html` no browser (funciona sem servidor).
 7. `git add -A && git commit -m "projeto: <titulo>" && git push`. O site atualiza em ~1 minuto.
 
+## Acrescentar uma entrada ao log
+O cartão `log` é um diário (feed, mais recente em cima, ordenado por `quando`). Entradas no array `log` de `conteudo.js`:
+```js
+{
+  data: { pt: '6 dezembro 2026', en: '6 december 2026' },  // minúsculas
+  quando: '2026-12-06',                                      // AAAA-MM-DD, para ordenar
+  texto: { pt: '', en: '' },                                 // parágrafos separados por linha em branco
+  fotos: ['fotos/log-2026-12-06-1.jpg'],                     // [] se não houver
+  videos: []                                                 // opcional, links do YouTube
+}
+```
+- PT (Portugal) **e** EN; se faltar a tradução, traduz tu. Não inventes; mantém o texto do Oleg (corrige só gralhas óbvias e avisa). Se vier de nota de voz, transcreve fielmente.
+- Fotos: como nos projetos (JPG, máx. 1600 px), nome `log-AAAA-MM-DD-n.jpg`.
+- Commit: `git add -A && git commit -m "log: <data>" && git push`.
+
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.
 - Mudar texto do "sobre" ou contactos: `sobre` / `contacto` em `conteudo.js`.

@@ -17,7 +17,8 @@
   const W = { about: 340, contact: 300 };
   let pos = {}, z = 10, width = 0, drag = null;
 
-  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about'];
+  const logSorted = () => [...(D.log || [])].sort((x, y) => String(y.quando).localeCompare(String(x.quando)));
+  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', ...(logSorted().length ? ['log'] : [])];
   const cardW = (id) => Math.min(W[id] || 250, Math.max(200, width - 48));
 
   const photosOf = (p) => [...(p.foto ? [p.foto] : []), ...(p.fotos || [])].filter(Boolean);
@@ -38,6 +39,11 @@
     if (id === 'about') {
       const s = D.sobre;
       return `<div class="pad"><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
+    }
+    if (id === 'log') {
+      const L = logSorted(), last = L[0], lph = photosOf(last);
+      const lc = lph[0] || (videosOf(last)[0] ? `https://i.ytimg.com/vi/${videosOf(last)[0]}/hqdefault.jpg` : '');
+      return `<div class="pad">${lc ? `<div class="slides"><img class="on" src="${esc(lc)}" alt="log" draggable="false" loading="lazy"></div>` : ''}<div class="meta"><span>${esc(tr(last.data))}</span><span>${L.length} ${lang === 'pt' ? (L.length === 1 ? 'entrada' : 'entradas') : (L.length === 1 ? 'entry' : 'entries')}</span></div><h3>log</h3></div>`;
     }
     const p = D.projetos[+id.slice(1)];
     const ph = photosOf(p), vs = videosOf(p);
@@ -136,7 +142,7 @@
   const end = (cancel) => () => {
     const d = drag; drag = null; if (!d) return;
     clearTimeout(d.timer); d.el.classList.remove('lifted');
-    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); }
+    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); else if (d.id === 'log') openLog(); }
     place();
   };
   window.addEventListener('pointerup', end(false));
@@ -172,7 +178,63 @@
     modal.hidden = false; document.body.classList.add('locked');
     modal.querySelector('[data-close]').focus();
   }
-  function close() { modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
+  // log: feed vertical, mais recente em cima, 10 entradas de cada vez
+  let feedIO = null, oilRaf = 0;
+  function openLog() {
+    const t = UI[lang], L = logSorted(), STEP = 10; let n = 0;
+    modal.innerHTML = `<article class="logfeed" role="dialog" aria-modal="true" aria-label="log">
+      <div class="row"><span>${L.length} ${lang === 'pt' ? 'entradas' : 'entries'}</span><button class="close" data-close>${t.close} ✕</button></div>
+      <h2>log</h2><div class="entries"></div><div class="sentinel"></div>
+    </article>`;
+    modal.hidden = false; document.body.classList.add('locked');
+    modal.querySelector('[data-close]').focus();
+    const box = modal.querySelector('.entries'), sen = modal.querySelector('.sentinel');
+    const entry = (e) => {
+      const ph = photosOf(e), vs = videosOf(e), texto = tr(e.texto);
+      return `<section class="entry"><div class="edate">${esc(tr(e.data))}</div>${texto ? texto.split(/\n\s*\n/).map((x) => `<p>${esc(x)}</p>`).join('') : ''}${vs.map(ytFrame).join('')}${ph.map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`).join('')}</section>`;
+    };
+    const more = () => {
+      box.insertAdjacentHTML('beforeend', L.slice(n, n + STEP).map(entry).join(''));
+      n += STEP;
+      if (n >= L.length) { feedIO && feedIO.disconnect(); sen.remove(); }
+    };
+    more();
+    if (n < L.length && 'IntersectionObserver' in window) {
+      feedIO = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) more(); }, { root: modal, rootMargin: '600px 0px' });
+      feedIO.observe(sen);
+    } else while (n < L.length) more();
+    oil();
+  }
+
+  // óleo de motor a escorrer: canvas leve com filtro "gooey" (SVG), desaparece em poucos segundos
+  function oil() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter></svg>');
+    const cv = document.createElement('canvas'); cv.className = 'oil';
+    const w = cv.width = Math.min(window.innerWidth, 900), h = cv.height = Math.round(window.innerHeight * 0.7);
+    modal.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    const strands = Array.from({ length: Math.max(6, Math.round(w / 55)) }, () => ({ x: Math.random() * w, r: 5 + Math.random() * 9, y: 0, v: 40 + Math.random() * 70, delay: Math.random() * 0.9, max: h * (0.25 + Math.random() * 0.7) }));
+    const T = 5, t0 = performance.now(); let band = 0;
+    const frame = (now) => {
+      const s = (now - t0) / 1000;
+      if (s > T || modal.hidden || !cv.isConnected) { cv.remove(); oilRaf = 0; return; }
+      ctx.clearRect(0, 0, w, h);
+      band = Math.min(26, s * 30);
+      ctx.fillStyle = '#6b3a0c';
+      ctx.fillRect(0, 0, w, band);
+      strands.forEach((d) => {
+        const e = s - d.delay; if (e <= 0) return;
+        d.y = Math.min(d.max, d.y + d.v * (1 - d.y / (d.max + 40)) * 0.016);
+        ctx.fillRect(d.x - d.r * 0.45, 0, d.r * 0.9, d.y);
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.2832); ctx.fill();
+      });
+      cv.style.opacity = s < 2.2 ? 0.85 : Math.max(0, 0.85 * (1 - (s - 2.2) / (T - 2.2)));
+      oilRaf = requestAnimationFrame(frame);
+    };
+    oilRaf = requestAnimationFrame(frame);
+  }
+  function close() { feedIO && feedIO.disconnect(); feedIO = null; cancelAnimationFrame(oilRaf); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
   // ao voltar de outro site (botão retroceder / outro separador) o telemóvel pode ter largado as imagens da janela:
