@@ -34,7 +34,7 @@ window.LESTO = {
       data: { pt: 'novembro 2026', en: 'november 2026' },
       tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
       com: 'Bruno José Silva',
-      link: 'https://umbigo.space/pt/post-digital/atlas_of_sensory_measurements-attf95-6af5e8b8377eb9e85876374e', fotos: ['fotos/bussaco-0.jpg', 'fotos/bussaco-1.jpg', 'fotos/bussaco-2.jpg', 'fotos/bussaco-3.jpg', 'fotos/bussaco-4.jpg', 'fotos/bussaco-5.jpg', 'fotos/bussaco-6.jpg'],
+      link: 'https://broteria.org/pt/eventos/700-carried-by-light-held-by-the-eyes-bruno-jose-silva', fotos: ['fotos/bussaco-0.jpg', 'fotos/bussaco-1.jpg', 'fotos/bussaco-2.jpg', 'fotos/bussaco-3.jpg', 'fotos/bussaco-4.jpg', 'fotos/bussaco-5.jpg', 'fotos/bussaco-6.jpg'],
       texto: {
         pt: 'um sensor PAR numa árvore da mata do bussaco mede a luz e envia uma leitura por minuto. a leitura passa pela base, chega ao servidor e segue para a galeria da brotéria, em lisboa, onde um raspberry pi comanda uma esfera de luz e mostra um dashboard num ecrã. no site há outro dashboard, para percorrer as leituras dia a dia.',
         en: 'a PAR sensor on a tree in the bussaco forest measures light and sends one reading per minute. the reading goes through the base, reaches the server and continues to the brotéria gallery, in lisbon, where a raspberry pi drives a light sphere and shows a dashboard on a screen. the website has another dashboard, to browse the readings day by day.'
