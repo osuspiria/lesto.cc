@@ -179,7 +179,7 @@
     modal.querySelector('[data-close]').focus();
   }
   // log: feed vertical, mais recente em cima, 10 entradas de cada vez
-  let feedIO = null, oilRaf = 0;
+  let feedIO = null, faultT = 0;
   function openLog() {
     const t = UI[lang], L = logSorted(), STEP = 10; let n = 0;
     modal.innerHTML = `<article class="logfeed" role="dialog" aria-modal="true" aria-label="log">
@@ -204,25 +204,55 @@
       feedIO.observe(sen);
     } else while (n < L.length) more();
     oil(modal.querySelector('article'));
+    faults(modal.querySelector('article'));
   }
 
-  // óleo a ressumar: óleo de motor diesel usado (preto, brilhante) a aparecer devagar nos cantos de cima da janela,
-  // como quem passa por uma junta. Fica lá (não desaparece). É lento e pequeno, por isso anima também com animações reduzidas.
+  // óleo a ressumar: óleo de motor diesel usado (preto, brilhante) a sair pelos cantos de cima da janela, como quem passa
+  // por uma junta, e a escorrer devagar pelas arestas até lá abaixo (minutos). Fica lá (não desaparece).
+  // É lento, por isso anima também com animações reduzidas.
   function oil(art) {
     if (!$('#oil-defs')) document.body.insertAdjacentHTML('beforeend', '<svg id="oil-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="oil-goo"><feGaussianBlur stdDeviation="3.5"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"/></filter></svg>');
     const R = (a, b) => a + Math.random() * (b - a);
     const side = (k) => {
       const at = (x) => (k === 'l' ? `left:${x}px` : `right:${x}px`);
-      let h = `<i class="pool" style="${at(-2)};--w:${R(30, 44)}px;--hh:${R(14, 22)}px;--d:${R(0, 2)}s"></i>`;
-      // gotas ao longo da aresta de cima, perto do canto
-      for (let i = 0; i < 3; i++) h += `<i class="bead" style="${at(R(18, 90))};--s:${R(6, 11)}px;--d:${R(3, 14)}s"></i>`;
-      // fios a descer pela aresta lateral
-      for (let i = 0; i < 2; i++) h += `<i class="run" style="${at(R(0, 10))};--w:${R(4, 7)}px;--h:${R(18, 45)}%;--max:${R(90, 220)}px;--d:${R(4, 12)}s;--t:${R(30, 55)}s"><b></b></i>`;
-      return h;
+      let h = `<i class="pool" style="${at(-2)};--w:${R(70, 120)}px;--hh:${R(24, 40)}px;--d:${R(0, 2)}s"></i>`;
+      // gotas ao longo da aresta de cima, a partir do canto
+      for (let i = 0; i < 7; i++) h += `<i class="bead" style="${at(R(20, 210))};--s:${R(7, 15)}px;--d:${R(3, 40)}s"></i>`;
+      // pingos curtos a cair da aresta de cima (à direita ficam junto ao canto, para não tapar o botão de fechar)
+      for (let i = 0; i < 3; i++) h += `<i class="run" style="${at(k === 'l' ? R(30, 200) : R(2, 18))};--w:${R(4, 7)}px;--h:100%;--max:${R(26, 110)}px;--d:${R(10, 60)}s;--t:${R(40, 90)}s"><b></b></i>`;
+      // fios a descer pela aresta lateral: uns ficam a meio, outros chegam quase ao fundo
+      for (let i = 0; i < 5; i++) h += `<i class="run" style="${at(R(-1, 13))};--w:${R(4, 9)}px;--h:${R(35, 97)}%;--max:${R(500, 2600)}px;--d:${R(3, 70)}s;--t:${R(100, 260)}s"><b></b></i>`;
+      return `<div class="seep ${k}" aria-hidden="true">${h}</div>`;
     };
-    art.insertAdjacentHTML('afterbegin', `<div class="seep" aria-hidden="true">${side('l')}${side('r')}</div>`);
+    art.insertAdjacentHTML('afterbegin', side('l') + side('r'));
   }
-  function close() { feedIO && feedIO.disconnect(); feedIO = null; cancelAnimationFrame(oilRaf); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
+
+  // avarias: de vez em quando acende-se uma luz de painel (motor, óleo, bateria, velas, temperatura, filtro de partículas)
+  // algures na janela, com o código OBD; pisca, fica uns segundos e apaga-se.
+  const FAULTS = [
+    ['P0401', 'a', '<path d="M4 10h2V8h3V6h6v2h2l2 2h1v6h-1l-1 2H9l-2-2H6v-2H4zM10 4h4M2 9v6"/>'],
+    ['P0380', 'a', '<path d="M1 15h5c-3-10 6-10 3 0h4c-3-10 6-10 3 0h7"/>'],
+    ['P2002', 'a', '<path d="M1 12h5M18 12h5M6 7h12v10H6z"/><g fill="currentColor" stroke="none"><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/><circle cx="12" cy="12.5" r="1"/><circle cx="9.5" cy="15" r="1"/><circle cx="14.5" cy="15" r="1"/></g>'],
+    ['P0520', 'r', '<path d="M2 10h4l2-2h6l1 2 6-2-6 8H8l-2-3H2z"/><path fill="currentColor" stroke="none" d="M21.5 13c.9 1.3 1.3 2 1.3 2.7a1.3 1.3 0 0 1-2.6 0c0-.7.4-1.4 1.3-2.7z"/>'],
+    ['P0562', 'r', '<path d="M3 8h18v11H3zM6 8V5h3v3M15 8V5h3v3M6 13.5h4M14 13.5h4M16 11.5v4"/>'],
+    ['P0217', 'r', '<path d="M12 3v9M12 5.5h4M12 8.5h4M2 19c1.7-1.6 3.3 1.6 5 0s3.3 1.6 5 0 3.3 1.6 5 0 3.3 1.6 5 0"/><circle cx="12" cy="14" r="2" fill="currentColor" stroke="none"/>']
+  ];
+  function faults(art) {
+    const R = (a, b) => a + Math.random() * (b - a);
+    const show = () => {
+      const r = art.getBoundingClientRect(), f = FAULTS[Math.floor(Math.random() * FAULTS.length)];
+      // só na parte da janela que está à vista
+      const y0 = Math.max(0, -r.top) + 8, y1 = Math.min(r.height, innerHeight - r.top) - 44;
+      const el = document.createElement('div');
+      el.className = 'fault ' + f[1]; el.setAttribute('aria-hidden', 'true');
+      el.style.left = R(8, Math.max(8, r.width - 104)) + 'px'; el.style.top = (y1 > y0 ? R(y0, y1) : y0) + 'px';
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${f[2]}</svg><span>${f[0]}</span>`;
+      art.appendChild(el);
+      faultT = setTimeout(() => { el.remove(); faultT = setTimeout(show, R(7000, 22000)); }, R(3500, 7000));
+    };
+    faultT = setTimeout(show, R(4000, 9000));
+  }
+  function close() { feedIO && feedIO.disconnect(); feedIO = null; clearTimeout(faultT); modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
   // ao voltar de outro site (botão retroceder / outro separador) o telemóvel pode ter largado as imagens da janela:
