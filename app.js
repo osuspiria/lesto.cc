@@ -72,7 +72,7 @@
     const ph = photosOf(p), vs = videosOf(p);
     const cover = ph[0] || (vs.length ? `https://i.ytimg.com/vi/${vs[0]}/hqdefault.jpg` : '');
     const count = [ph.length > 1 || (ph.length && vs.length) ? ph.length : '', vs.length ? `▶ ${vs.length}` : ''].filter(Boolean).join(' · ');
-    return `<div class="pad">${cover ? `<div class="slides"><img class="on" src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
+    return `<div class="pad">${p.esquema ? schema(p) : cover ? `<div class="slides"><img class="on" src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
   function render() {
@@ -177,8 +177,8 @@
     const p = D.projetos[i], t = UI[lang];
     const ph = photosOf(p), vs = videosOf(p);
     const texto = tr(p.texto);
-    const lead = ph.length ? `<img src="${esc(ph[0])}" alt="${esc(p.titulo)}">` : vs.length ? ytFrame(vs[0]) : p.esquema ? schema(p, true) : `<div class="ph ph-wide">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`;
-    const rest = [...(ph.length ? vs : vs.slice(1)).map(ytFrame), ...ph.slice(1).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`)];
+    const lead = p.esquema ? schema(p, true) : ph.length ? `<img src="${esc(ph[0])}" alt="${esc(p.titulo)}">` : vs.length ? ytFrame(vs[0]) : `<div class="ph ph-wide">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`;
+    const rest = [...(ph.length || p.esquema ? vs : vs.slice(1)).map(ytFrame), ...ph.slice(p.esquema ? 0 : 1).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`)];
     modal.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${esc(p.titulo)}">
       <div class="row"><span>${esc([p.local, tr(p.data)].filter(Boolean).join(' · '))}</span><button class="close" data-close>${t.close} ✕</button></div>
       <h2>${esc(p.titulo)}</h2>
@@ -202,6 +202,8 @@
     modal.querySelector('[data-close]').focus();
   }
   function close() { modal.hidden = true; modal.innerHTML = ''; document.body.classList.remove('locked'); }
+  // imagens muito largas (capturas de terminal) ocupam a linha inteira da galeria
+  modal.addEventListener('load', (e) => { const im = e.target; if (im.tagName === 'IMG' && im.closest('.gallery') && im.naturalWidth > im.naturalHeight * 2.5) im.classList.add('wide'); }, true);
   modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('[data-close]')) close(); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
   // ao voltar de outro site (botão retroceder / outro separador) o telemóvel pode ter largado as imagens da janela:
