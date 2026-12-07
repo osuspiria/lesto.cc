@@ -29,8 +29,8 @@ window.LESTO = {
 
   projetos: [
     {
-      titulo: 'busaku',
-      local: 'Mata Nacional do Buçaco',
+      titulo: 'bussaco',
+      local: 'Mata do Bussaco',
       data: { pt: '', en: '' },
       tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
       com: '',

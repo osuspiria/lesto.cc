@@ -31,7 +31,7 @@ Quando o Oleg disser "acrescenta um cartão…":
 7. `git add -A && git commit -m "projeto: <titulo>" && git push`. O site atualiza em ~1 minuto.
 
 ## Esquema em vez de foto
-Um projeto sem fotos pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em código (capa do cartão e topo da janela). Ver o projeto `busaku` em `conteudo.js`.
+Um projeto sem fotos pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em código (capa do cartão e topo da janela). Ver o projeto `bussaco` em `conteudo.js`.
 - `cada`: segundos entre envios (relógio real). Nesse ritmo sai um impulso do primeiro nó e percorre as ligações; no canto aparece a contagem até ao próximo.
 - `nos`: `{ id, de, via, x, y, t }` — `de` é o nó de onde vem a ligação (o primeiro não tem), `via` é a legenda da ligação (só aparece na janela; opcional), `x` de 0 a 1 (posição horizontal do centro), `y` é a linha (0, 1, 2…), `t` é o texto (string ou `{ pt, en }`), curto e em minúsculas.
 
