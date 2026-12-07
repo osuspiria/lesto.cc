@@ -39,7 +39,8 @@ window.LESTO = {
         pt: 'um sensor PAR numa árvore da mata do bussaco mede a luz e envia uma leitura por minuto. a leitura passa pela base, chega ao servidor e segue para a galeria da brotéria, em lisboa, onde um raspberry pi comanda uma esfera de luz e mostra um dashboard num ecrã. no site há outro dashboard, para percorrer as leituras dia a dia.',
         en: 'a PAR sensor on a tree in the bussaco forest measures light and sends one reading per minute. the reading goes through the base, reaches the server and continues to the brotéria gallery, in lisbon, where a raspberry pi drives a light sphere and shows a dashboard on a screen. the website has another dashboard, to browse the readings day by day.'
       },
-      // esquema em vez de foto: ver CLAUDE.md → "Esquema em vez de foto"
+      capa: 'alta',
+      // esquema na janela: ver CLAUDE.md → "Esquema"
       esquema: {
         cada: 60,
         nos: [

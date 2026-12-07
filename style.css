@@ -66,6 +66,7 @@ img { display: block; max-width: 100%; }
 .ph { aspect-ratio: 4/3; background: repeating-linear-gradient(135deg, var(--stripe-a) 0 8px, var(--stripe-b) 8px 16px); display: flex; align-items: flex-end; padding: 8px; font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
 .ph-wide { aspect-ratio: 16/9; padding: 10px; }
 .slides { position: relative; aspect-ratio: 4/3; overflow: hidden; }
+.slides.tall { aspect-ratio: 3/4; }
 .slides img { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .6s; }
 .slides img.on { opacity: 1; }
 .slides .count { position: absolute; right: 6px; bottom: 6px; background: var(--card); color: var(--fg); border: 2px solid var(--fg); font: 600 10px/1 ui-monospace, Menlo, monospace; padding: 3px 5px; }

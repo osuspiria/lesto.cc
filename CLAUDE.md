@@ -30,8 +30,9 @@ Quando o Oleg disser "acrescenta um cartão…":
 6. Testa localmente abrindo `index.html` no browser (funciona sem servidor).
 7. `git add -A && git commit -m "projeto: <titulo>" && git push`. O site atualiza em ~1 minuto.
 
-## Esquema em vez de foto
-Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em código. Com `esquema`, é ele a capa do cartão e o topo da janela; as fotos (de processo, sem tratamento) aparecem todas na galeria, pequenas, depois do texto. Ver o projeto `carried by light | held by the eyes` em `conteudo.js`.
+## Esquema
+Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em código. A capa do cartão é a 1.ª foto, como nos outros projetos (o esquema só é capa se não houver fotos nem vídeos). Na janela, o esquema fica no topo e as fotos (de processo, sem tratamento) aparecem todas na galeria, pequenas, depois do texto. Ver o projeto `carried by light | held by the eyes` em `conteudo.js`.
+- `capa: 'alta'` (opcional, em qualquer projeto): a capa do cartão fica ao alto (3:4) em vez de 4:3, para fotos verticais.
 - `cada`: segundos entre envios (relógio real). Nesse ritmo sai um impulso do primeiro nó e percorre as ligações; no canto aparece a contagem até ao próximo.
 - `nos`: `{ id, de, via, x, y, t }` — `de` é o nó de onde vem a ligação (o primeiro não tem), `via` é a legenda da ligação (só aparece na janela; opcional), `x` de 0 a 1 (posição horizontal do centro), `y` é a linha (0, 1, 2…), `t` é o texto (string ou `{ pt, en }`), curto e em minúsculas.
 
