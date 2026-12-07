@@ -30,7 +30,7 @@ window.LESTO = {
   projetos: [
     {
       titulo: 'bussaco',
-      local: 'Brotéria, Lisboa',
+      local: 'Mata do Bussaco · Lisboa',
       data: { pt: '', en: '' },
       tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
       com: 'Bruno José Silva',
