@@ -45,7 +45,7 @@ window.LESTO = {
         nos: [
           { id: 'sensor', x: .5, y: 0, t: { pt: 'sensor PAR · árvore', en: 'PAR sensor · tree' } },
           { id: 'base', de: 'sensor', x: .5, y: 1, t: 'base aranet' },
-          { id: 'vps', de: 'base', via: 'mqtt', x: .5, y: 2, t: 'vps · mosquitto' },
+          { id: 'vps', de: 'base', via: 'mqtt', x: .5, y: 2, t: { pt: 'servidor · mosquitto', en: 'server · mosquitto' } },
           { id: 'pi', de: 'vps', via: 'mqtt', x: .3, y: 3, t: 'raspberry pi' },
           { id: 'site', de: 'vps', x: .78, y: 3, t: 'site · dashboard' },
           { id: 'esfera', de: 'pi', x: .17, y: 4, t: { pt: 'esfera de luz', en: 'light sphere' } },
