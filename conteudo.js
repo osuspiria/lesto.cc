@@ -32,7 +32,7 @@ window.LESTO = {
       titulo: 'carried by light | held by the eyes',
       local: 'Bussaco · Lisboa',
       data: { pt: 'novembro 2026', en: 'november 2026' },
-      tipo: { pt: 'infraestrutura de dados, instalação', en: 'data infrastructure, installation' },
+      tipo: { pt: 'infraestrutura de dados, instalação, website', en: 'data infrastructure, installation, website' },
       com: 'Bruno José Silva',
       link: 'https://broteria.org/pt/eventos/700-carried-by-light-held-by-the-eyes-bruno-jose-silva', fotos: ['fotos/bussaco-0.jpg', 'fotos/bussaco-1.jpg', 'fotos/bussaco-2.jpg', 'fotos/bussaco-3.jpg', 'fotos/bussaco-4.jpg', 'fotos/bussaco-5.jpg', 'fotos/bussaco-6.jpg'],
       texto: {
