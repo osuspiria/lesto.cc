@@ -33,6 +33,35 @@
     return `<div class="socials">${c.instagram ? `<a href="https://instagram.com/${esc(c.instagram)}" target="_blank" rel="noopener">instagram @${esc(c.instagram)}</a>` : ''}${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">github ${esc(c.github)}</a>` : ''}</div>`;
   };
 
+  // esquema (em vez de foto): caixas ligadas por linhas, desenhado a partir de p.esquema. De "cada" em "cada" segundos
+  // (relógio real) sai um impulso do primeiro nó e percorre as ligações até ao fim; no canto, a contagem até ao próximo.
+  function schema(p, big) {
+    const s = p.esquema, N = s.nos, by = Object.fromEntries(N.map((n) => [n.id, n]));
+    const Wd = big ? 520 : 240, fs = big ? 11 : 8.5, bh = big ? 26 : 18, y0 = big ? 44 : 27, dy = big ? 58 : 35, cw = fs * 0.6, padx = big ? 10 : 6;
+    const rows = Math.max(...N.map((n) => n.y)), H = y0 + rows * dy + bh / 2 + (big ? 16 : 8);
+    const depth = (n) => (n.de ? depth(by[n.de]) + 1 : 0);
+    const cx = (n) => Math.round(n.x * Wd), cy = (n) => y0 + n.y * dy, STEP = 0.7;
+    let edges = '', boxes = '';
+    N.forEach((n) => {
+      const d = depth(n), label = tr(n.t), w = Math.round(label.length * cw + padx * 2);
+      if (n.de) {
+        const a = by[n.de], ya = cy(a) + bh / 2, yb = cy(n) - bh / 2, mid = (ya + yb) / 2;
+        const path = `M${cx(a)} ${ya}V${mid}H${cx(n)}V${yb}`;
+        edges += `<path class="w" d="${path}"/><path class="pulse" pathLength="1" d="${path}" style="--d:${((d - 1) * STEP + 0.25).toFixed(2)}s"/>`;
+        if (big && n.via) edges += `<text class="via" x="${cx(n) + 7}" y="${(cx(a) === cx(n) ? mid : (mid + yb) / 2) + 3.5}">${esc(n.via)}</text>`;
+      }
+      boxes += `<g class="n" style="--d:${(d * STEP).toFixed(2)}s"><rect x="${cx(n) - w / 2}" y="${cy(n) - bh / 2}" width="${w}" height="${bh}"/><text x="${cx(n)}" y="${cy(n) + fs * 0.36}" text-anchor="middle">${esc(label)}</text></g>`;
+    });
+    return `<svg class="sch${big ? ' big' : ''}" data-every="${+s.cada || 60}" viewBox="0 0 ${Wd} ${H}" style="font-size:${fs}px" role="img" aria-label="${esc(N.map((n) => tr(n.t)).join(' → '))}"><text class="hud" x="${big ? 12 : 7}" y="${big ? 20 : 13}">1/min</text><text class="hud tm" x="${Wd - (big ? 12 : 7)}" y="${big ? 20 : 13}" text-anchor="end"></text>${edges}${boxes}</svg>`;
+  }
+  setInterval(() => {
+    document.querySelectorAll('svg.sch').forEach((el) => {
+      const every = +el.dataset.every * 1000, now = Date.now(), k = Math.floor(now / every), left = Math.ceil((every - (now % every)) / 1000);
+      el.querySelector('.tm').textContent = 't−' + String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+      if (el.dataset.k !== String(k)) { el.dataset.k = k; el.classList.remove('go'); el.getBoundingClientRect(); el.classList.add('go'); }
+    });
+  }, 250);
+
   function cardHTML(id) {
     const t = UI[lang];
     if (id === 'about') {
@@ -43,7 +72,7 @@
     const ph = photosOf(p), vs = videosOf(p);
     const cover = ph[0] || (vs.length ? `https://i.ytimg.com/vi/${vs[0]}/hqdefault.jpg` : '');
     const count = [ph.length > 1 || (ph.length && vs.length) ? ph.length : '', vs.length ? `▶ ${vs.length}` : ''].filter(Boolean).join(' · ');
-    return `<div class="pad">${cover ? `<div class="slides"><img class="on" src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
+    return `<div class="pad">${cover ? `<div class="slides"><img class="on" src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
   function render() {
@@ -148,7 +177,7 @@
     const p = D.projetos[i], t = UI[lang];
     const ph = photosOf(p), vs = videosOf(p);
     const texto = tr(p.texto);
-    const lead = ph.length ? `<img src="${esc(ph[0])}" alt="${esc(p.titulo)}">` : vs.length ? ytFrame(vs[0]) : `<div class="ph ph-wide">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`;
+    const lead = ph.length ? `<img src="${esc(ph[0])}" alt="${esc(p.titulo)}">` : vs.length ? ytFrame(vs[0]) : p.esquema ? schema(p, true) : `<div class="ph ph-wide">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`;
     const rest = [...(ph.length ? vs : vs.slice(1)).map(ytFrame), ...ph.slice(1).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`)];
     modal.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${esc(p.titulo)}">
       <div class="row"><span>${esc([p.local, tr(p.data)].filter(Boolean).join(' · '))}</span><button class="close" data-close>${t.close} ✕</button></div>

@@ -29,6 +29,31 @@ window.LESTO = {
 
   projetos: [
     {
+      titulo: 'busaku',
+      local: 'Mata Nacional do Buçaco',
+      data: { pt: '', en: '' },
+      tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
+      com: '',
+      link: '', fotos: [],
+      texto: {
+        pt: 'um sensor PAR numa árvore mede a luz e envia uma leitura por minuto. a leitura passa pela base, chega ao servidor e segue para a galeria, onde um raspberry pi comanda uma esfera de luz e mostra um dashboard num ecrã. no site há outro dashboard, para percorrer as leituras dia a dia.',
+        en: 'a PAR sensor on a tree measures light and sends one reading per minute. the reading goes through the base, reaches the server and continues to the gallery, where a raspberry pi drives a light sphere and shows a dashboard on a screen. the website has another dashboard, to browse the readings day by day.'
+      },
+      // esquema em vez de foto: ver CLAUDE.md → "Esquema em vez de foto"
+      esquema: {
+        cada: 60,
+        nos: [
+          { id: 'sensor', x: .5, y: 0, t: { pt: 'sensor PAR · árvore', en: 'PAR sensor · tree' } },
+          { id: 'base', de: 'sensor', x: .5, y: 1, t: 'base aranet' },
+          { id: 'vps', de: 'base', via: 'mqtt', x: .5, y: 2, t: 'vps · mosquitto' },
+          { id: 'pi', de: 'vps', via: 'mqtt', x: .3, y: 3, t: 'raspberry pi' },
+          { id: 'site', de: 'vps', x: .78, y: 3, t: 'site · dashboard' },
+          { id: 'esfera', de: 'pi', x: .17, y: 4, t: { pt: 'esfera de luz', en: 'light sphere' } },
+          { id: 'ecra', de: 'pi', x: .46, y: 4, t: { pt: 'ecrã', en: 'screen' } }
+        ]
+      }
+    },
+    {
       titulo: 'fluxo',
       local: 'Braga',
       data: { pt: 'junho 2025', en: 'june 2025' },
