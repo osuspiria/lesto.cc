@@ -30,7 +30,7 @@ window.LESTO = {
   projetos: [
     {
       titulo: 'carried by light | held by the eyes',
-      local: 'Mata do Bussaco · Lisboa',
+      local: 'Bussaco · Lisboa',
       data: { pt: 'novembro 2026', en: 'november 2026' },
       tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
       com: 'Bruno José Silva',
