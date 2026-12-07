@@ -99,7 +99,7 @@ img { display: block; max-width: 100%; }
 .yt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .yt span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--pink); color: #201e1d; border: 2px solid #201e1d; font: 600 20px/1 ui-monospace, Menlo, monospace; padding: 10px 16px; }
 a.yt { display: block; }
-.modal .gallery .yt { grid-column: 1 / -1; }
+.modal .gallery .yt, .modal .gallery img.wide { grid-column: 1 / -1; }
 .modal .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
 .modal p { margin: 0; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .modal .socials { font-size: 15px; }
@@ -131,3 +131,23 @@ body.locked { overflow: hidden; }
   .keys { width: 100%; flex: 1 1 100%; flex-wrap: wrap; }
   .key { flex: 1 1 auto; height: 42px; }
 }
+
+/* esquema em vez de foto: caixas e ligações, com um impulso a percorrê-las */
+svg.sch { display: block; width: 100%; height: auto; pointer-events: none; font-family: ui-monospace, Menlo, monospace; background: radial-gradient(circle, color-mix(in srgb, var(--fg) 22%, transparent) 1px, transparent 1.3px) 0 0 / 12px 12px; }
+svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
+.sch .w { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+.sch.big .w { stroke-width: 2; }
+.sch .pulse { fill: none; stroke: var(--pink); stroke-width: 4; stroke-dasharray: .3 2; stroke-dashoffset: .3; opacity: 0; }
+.sch.big .pulse { stroke-width: 5; }
+.sch .n rect { fill: var(--card); stroke: var(--fg); stroke-width: 1.5; }
+.sch.big .n rect { fill: var(--bg); stroke-width: 2; }
+.sch text { fill: var(--fg); font-weight: 600; }
+.sch .hud, .sch .via { fill: var(--muted); }
+.sch.go .pulse { animation: sch-pulse .7s linear var(--d) forwards; }
+.sch.go .n rect { animation: sch-box .9s steps(1) var(--d) forwards; }
+.sch.go .n text { animation: sch-txt .9s steps(1) var(--d) forwards; }
+@keyframes sch-pulse { 0% { stroke-dashoffset: .3; opacity: 1; } 99% { stroke-dashoffset: -1; opacity: 1; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes sch-box { 0% { fill: var(--pink); } 100% { fill: var(--card); } }
+.sch.big.go .n rect { animation-name: sch-box-big; }
+@keyframes sch-box-big { 0% { fill: var(--pink); } 100% { fill: var(--bg); } }
+@keyframes sch-txt { 0% { fill: var(--ink); } 100% { fill: var(--fg); } }

@@ -29,6 +29,31 @@ window.LESTO = {
 
   projetos: [
     {
+      titulo: 'carried by light | held by the eyes',
+      local: 'Mata do Bussaco · Lisboa',
+      data: { pt: 'novembro 2026', en: 'november 2026' },
+      tipo: { pt: 'infraestrutura de dados, do sensor à galeria', en: 'data infrastructure, from sensor to gallery' },
+      com: 'Bruno José Silva',
+      link: 'https://umbigo.space/pt/post-digital/atlas_of_sensory_measurements-attf95-6af5e8b8377eb9e85876374e', fotos: ['fotos/bussaco-0.jpg', 'fotos/bussaco-1.jpg', 'fotos/bussaco-2.jpg', 'fotos/bussaco-3.jpg', 'fotos/bussaco-4.jpg', 'fotos/bussaco-5.jpg', 'fotos/bussaco-6.jpg'],
+      texto: {
+        pt: 'um sensor PAR numa árvore da mata do bussaco mede a luz e envia uma leitura por minuto. a leitura passa pela base, chega ao servidor e segue para a galeria da brotéria, em lisboa, onde um raspberry pi comanda uma esfera de luz e mostra um dashboard num ecrã. no site há outro dashboard, para percorrer as leituras dia a dia.',
+        en: 'a PAR sensor on a tree in the bussaco forest measures light and sends one reading per minute. the reading goes through the base, reaches the server and continues to the brotéria gallery, in lisbon, where a raspberry pi drives a light sphere and shows a dashboard on a screen. the website has another dashboard, to browse the readings day by day.'
+      },
+      // esquema em vez de foto: ver CLAUDE.md → "Esquema em vez de foto"
+      esquema: {
+        cada: 60,
+        nos: [
+          { id: 'sensor', x: .5, y: 0, t: { pt: 'sensor PAR · árvore', en: 'PAR sensor · tree' } },
+          { id: 'base', de: 'sensor', x: .5, y: 1, t: 'base aranet' },
+          { id: 'vps', de: 'base', via: 'mqtt', x: .5, y: 2, t: { pt: 'servidor · mosquitto', en: 'server · mosquitto' } },
+          { id: 'pi', de: 'vps', via: 'mqtt', x: .3, y: 3, t: 'raspberry pi' },
+          { id: 'site', de: 'vps', x: .78, y: 3, t: 'site · dashboard' },
+          { id: 'esfera', de: 'pi', x: .17, y: 4, t: { pt: 'esfera de luz', en: 'light sphere' } },
+          { id: 'ecra', de: 'pi', x: .46, y: 4, t: { pt: 'ecrã', en: 'screen' } }
+        ]
+      }
+    },
+    {
       titulo: 'fluxo',
       local: 'Braga',
       data: { pt: 'junho 2025', en: 'june 2025' },
