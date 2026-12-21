@@ -221,3 +221,5 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
   [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 19 / 5.6; }
   [data-theme="tt"] .tt-top p { font-size: 22px; }
 }
+[data-theme="tt"] a.key { text-decoration: none; }
+[data-theme="tt"] a.key[hidden] { display: none; }

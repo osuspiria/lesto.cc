@@ -12,7 +12,7 @@
   const tr = (v) => (v && typeof v === 'object' ? v[lang] ?? v.pt : v) || '';
 
   let lang = store.get('lesto-lang') || ((navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en');
-  let theme = document.documentElement.dataset.theme || 'light';
+  const theme = 'tt'; // o site passou a ter só o aspeto de teletexto (fundo preto)
   const canvas = $('#canvas'), modal = $('#modal');
   const W = { about: 340, contact: 300 };
   let pos = {}, z = 10, width = 0, drag = null;
@@ -36,7 +36,7 @@
     : `<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
   const socials = () => {
     const c = D.contacto;
-    return `<div class="socials">${c.instagram ? `<a href="https://instagram.com/${esc(c.instagram)}" target="_blank" rel="noopener">instagram @${esc(c.instagram)}</a>` : ''}${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">github ${esc(c.github)}</a>` : ''}</div>`;
+    return `<div class="socials">${c.github ? `<a href="https://github.com/${esc(c.github)}" target="_blank" rel="noopener">github ${esc(c.github)}</a>` : ''}</div>`;
   };
 
   // esquema (em vez de foto): caixas ligadas por linhas, desenhado a partir de p.esquema. De "cada" em "cada" segundos
@@ -105,8 +105,8 @@
     $('#tt-a').textContent = en.antes || ''; $('#tt-u').textContent = en.unidade || ''; $('#tt-tag').textContent = en.linha || '';
     $('#tt-n').textContent = lang === 'pt' ? '0,99' : '0.99'; ttK = 1; ttTick();
     $('#k-shuffle').title = t.shuffle; $('#k-shuffle').setAttribute('aria-label', t.shuffle);
-    const tl = theme === 'dark' ? 'teletexto' : theme === 'tt' ? t.light : t.dark;
-    $('#k-theme').title = tl; $('#k-theme').setAttribute('aria-label', tl);
+    const ig = (D.contacto || {}).instagram; $('#k-ig').hidden = !ig;
+    if (ig) { $('#k-ig').href = 'https://instagram.com/' + ig; $('#k-ig').title = 'instagram @' + ig; $('#k-ig').setAttribute('aria-label', 'instagram @' + ig); }
     canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : 5})">${cardHTML(id)}</div>`).join('');
     canvas.querySelectorAll('.card').forEach((el) => { el.addEventListener('pointerdown', down); el.querySelectorAll('img').forEach((im) => im.addEventListener('load', () => (tidyOn ? tidy() : fitHeight()))); });
     if (Object.keys(pos).length && !tidyOn) place(); else arrange();
@@ -294,12 +294,6 @@
   // o botão alterna entre espalhado e arrumado
   $('#k-shuffle').onclick = () => { tidyOn = !tidyOn; store.set('lesto-arrumado', tidyOn ? '1' : ''); arrange(); };
   $('#k-lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lesto-lang', lang); render(); };
-  $('#k-theme').onclick = () => {
-    theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'tt' : 'light'; store.set('lesto-theme', theme);
-    document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]').content = theme === 'tt' ? '#000000' : theme === 'dark' ? '#171615' : '#f3f2f2';
-    render();
-  };
 
   new ResizeObserver(() => {
     const w = canvas.offsetWidth; if (!w || w === width) return;
