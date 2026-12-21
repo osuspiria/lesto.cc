@@ -179,8 +179,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .card.lifted { box-shadow: 8px 8px 0 var(--tc); }
 [data-theme="tt"] .card .pad { padding: 6px 10px 10px; gap: 6px; }
 [data-theme="tt"] .tt-hd { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; line-height: 1; white-space: nowrap; }
-[data-theme="tt"] .tt-hd span:nth-child(2) { color: var(--tt2); margin-right: auto; }
-[data-theme="tt"] .tt-hd span:nth-child(3) { color: var(--tt1); }
+[data-theme="tt"] .tt-hd span:nth-child(2) { color: var(--tt1); }
 [data-theme="tt"] canvas.mos { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
 [data-theme="tt"] canvas.mos[hidden] { display: none; }
 [data-theme="tt"] .card:hover canvas.mos { opacity: 0; }

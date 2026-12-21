@@ -72,13 +72,13 @@
     const t = UI[lang];
     if (id === 'about') {
       const s = D.sobre;
-      return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P200</span><span>lesto.cc</span><span></span></div><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
+      return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P200</span><span></span></div><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
     }
     const p = D.projetos[+id.slice(1)];
     const ph = photosOf(p), vs = videosOf(p);
     const cover = ph[0] || (vs.length ? `https://i.ytimg.com/vi/${vs[0]}/hqdefault.jpg` : '');
     const count = [ph.length > 1 || (ph.length && vs.length) ? ph.length : '', vs.length ? `▶ ${vs.length}` : ''].filter(Boolean).join(' · ');
-    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + rank(id)}</span><span>lesto.cc</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
+    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + rank(id)}</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
   // topo em teletexto: logótipo em blocos, "aproximadamente 0,99 pessoa" (o número varia) e data/hora como no cabeçalho de uma página
