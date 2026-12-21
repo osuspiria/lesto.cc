@@ -365,7 +365,7 @@
   const s = { x: vw() * 0.7, y: vh() * 0.75, a: Math.PI, tx: 0, ty: 0, pause: 0, ph: 0, boost: 0 };
   const m = { x: s.x + 120, y: s.y - 40, vx: 0, vy: 0, tilt: 0, t: 0 };
   const pr = { mode: 'idle', t: 0, timer: 2, pins: [1, 6], read: '- - -' };
-  const READS = ['4.98 V', '3.31 V', '12.0 V', '0.00 Ω', '1.21 kΩ', '220 Ω', '0.72 V', 'OL'];
+  const READS = ['4.98 V', '3.31 V', '12.0 V', '0R00', '1k21', '220R', '0.72 V', 'OL']; // resistências à maneira dos esquemas (220R, 1k21): cabem no visor e não precisam do Ω
   // frasco: o bicho e o multímetro estão fechados num frasco ao canto ("em manutenção"). Um clique no frasco solta-os
   // durante um minuto; depois (ou com outro clique) são apanhados e voltam lá para dentro.
   const jar = $('#jar'), LOOSE = 60;
