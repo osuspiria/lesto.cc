@@ -50,8 +50,10 @@ img { display: block; max-width: 100%; }
 .key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fg); }
 .key:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 .key svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.i-sun { display: none; }
-[data-theme="dark"] .i-sun { display: block; }
+.i-sun, .i-tt { display: none; }
+[data-theme="dark"] .i-tt { display: block; }
+[data-theme="tt"] .i-sun { display: block; }
+[data-theme="tt"] .i-moon { display: none; }
 [data-theme="dark"] .i-moon { display: none; }
 
 /* canvas + cards */
@@ -123,7 +125,7 @@ body.locked { overflow: hidden; }
 .meter-jacks i { width: 5px; height: 5px; border-radius: 50%; background: var(--chip); }
 .meter-jacks i + i { box-shadow: inset 0 0 0 1.5px var(--pink); }
 .wing { position: absolute; top: -34px; width: 22px; height: 13px; border-radius: 50%; background: var(--wing); border: 1.5px solid var(--chip); z-index: -1; }
-.webs { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 49; overflow: visible; }
+.webs { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 800; overflow: visible; }
 
 @media (max-width: 640px) {
   .top { padding: 12px 16px; }
@@ -151,3 +153,121 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 .sch.big.go .n rect { animation-name: sch-box-big; }
 @keyframes sch-box-big { 0% { fill: var(--pink); } 100% { fill: var(--bg); } }
 @keyframes sch-txt { 0% { fill: var(--ink); } 100% { fill: var(--fg); } }
+
+/* ---- tema teletexto (3.º estado do botão de tema): os mesmos cartões, cada um como um pequeno ecrã de teletexto ---- */
+@font-face { font-family: "VT323"; src: url("fontes/vt323.woff2") format("woff2"); font-display: swap; }
+.tt-hd, canvas.mos, .tt-top, .tt-row { display: none; }
+[data-theme="tt"] {
+  --tt0: #19e6e6; --tt1: #ffee00; --tt2: #1fe51f; --tt3: #ff3df2; --tt4: #ff2a2a; --tt5: #f2f2f2;
+  --pink: #ff3df2; --ink: #000000;
+  --bg: #000000; --fg: #f2f2f2; --card: #000000; --muted: #19e6e6;
+  --stripe-a: #101010; --stripe-b: #1c1c1c; --scrim: rgba(0,0,0,.9);
+  --chip: #3b3938; --pin: #8f8b89; --wing: rgba(243,242,242,.28);
+  --font: "VT323", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[data-theme="tt"] body { font-size: 20px; line-height: 1.1; -webkit-font-smoothing: none; }
+[data-theme="tt"] h2, [data-theme="tt"] h3 { font-weight: 400; letter-spacing: 0; }
+[data-theme="tt"] .top { border-bottom: 4px solid var(--tt1); }
+[data-theme="tt"] .key { background: none; border: 0; box-shadow: none; font: 400 24px/1 var(--font); padding: 0 8px; }
+[data-theme="tt"] .key:nth-child(1) { color: var(--tt4); } [data-theme="tt"] .key:nth-child(2) { color: var(--tt2); }
+[data-theme="tt"] .key:nth-child(3) { color: var(--tt1); } [data-theme="tt"] .key:nth-child(4) { color: var(--tt0); }
+[data-theme="tt"] .key:hover, [data-theme="tt"] .key:active { background: currentColor; transform: none; }
+[data-theme="tt"] .key:hover > *, [data-theme="tt"] .key:hover { -webkit-text-fill-color: #000; }
+[data-theme="tt"] .key:hover svg { stroke: #000; }
+[data-theme="tt"] .card { border-color: var(--tc); box-shadow: none; }
+[data-theme="tt"] .card.lifted { box-shadow: 8px 8px 0 var(--tc); }
+[data-theme="tt"] .card .pad { padding: 6px 10px 10px; gap: 6px; }
+[data-theme="tt"] .tt-hd { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] .tt-hd span:nth-child(2) { color: var(--tt1); }
+[data-theme="tt"] canvas.mos { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
+[data-theme="tt"] canvas.mos[hidden] { display: none; }
+[data-theme="tt"] .card:hover canvas.mos { opacity: 0; }
+[data-theme="tt"] .slides .count { z-index: 2; background: #000; color: var(--tt1); border: 0; font: 400 18px/1 var(--font); padding: 1px 4px; }
+[data-theme="tt"] .meta { font-size: 18px; line-height: 1; }
+[data-theme="tt"] .meta span + span { display: none; }
+[data-theme="tt"] .card h3 { font-size: 30px; line-height: .95; background: var(--tc); color: #000; margin: 0 -10px; padding: 4px 10px 5px; }
+[data-theme="tt"] .card .sm { font-size: 19px; line-height: 1.05; }
+[data-theme="tt"] .muted { color: var(--tt2); }
+[data-theme="tt"] .card.about, [data-theme="tt"] .card.contact { background: #000; color: var(--fg); }
+[data-theme="tt"] .card.about .pad { padding: 6px 12px 12px; gap: 8px; }
+[data-theme="tt"] .card.about h2, [data-theme="tt"] .card.contact h2 { font-size: 34px; line-height: .95; background: var(--tc); color: #000; margin: 0 -12px; padding: 4px 12px 5px; }
+[data-theme="tt"] .card.about p, [data-theme="tt"] .card.about p + p { font-size: 20px; line-height: 1.08; }
+[data-theme="tt"] .card .socials { font-size: 20px; font-weight: 400; }
+[data-theme="tt"] .card .socials a, [data-theme="tt"] .card.about a { color: var(--tt0); }
+[data-theme="tt"] .modal article { border-color: var(--tt0); box-shadow: none; gap: 14px; }
+[data-theme="tt"] .modal .row { font-size: 20px; }
+[data-theme="tt"] .modal .close { border: 0; color: var(--tt1); font-size: 22px; padding: 0 6px; }
+[data-theme="tt"] .modal .close:hover { background: var(--tt1); color: #000; }
+[data-theme="tt"] .modal h2 { font-size: clamp(40px, 7vw, 72px); line-height: .9; letter-spacing: 0; background: var(--tt0); color: #000; margin: 0 -24px; padding: 6px 24px 8px; }
+[data-theme="tt"] .modal .facts, [data-theme="tt"] .modal article p { font-size: 22px; line-height: 1.1; }
+[data-theme="tt"] .modal .see { font-weight: 400; color: var(--tt3); }
+[data-theme="tt"] .ph { font: 400 16px var(--font); }
+[data-theme="tt"] .sch { font-family: var(--font); }
+/* topo em teletexto: em vez do osciloscópio, logótipo em blocos + "aproximadamente 0,99 pessoa" + data e hora */
+[data-theme="tt"] .scope { display: none; }
+[data-theme="tt"] .tt-top { display: flex; align-items: center; gap: 18px; margin-right: auto; min-width: 0; flex: 1 1 auto; }
+[data-theme="tt"] #tt-logo { width: 190px; height: 60px; image-rendering: pixelated; flex: none; }
+[data-theme="tt"] .tt-lines { min-width: 0; }
+[data-theme="tt"] .tt-top p { margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] #tt-who { color: var(--tt1); }
+[data-theme="tt"] #tt-n { font-weight: 400; color: #000; background: var(--tt1); padding: 0 4px; font-variant-numeric: tabular-nums; }
+[data-theme="tt"] #tt-tag { color: var(--fg); margin-top: 6px; }
+[data-theme="tt"] #tt-tag:empty { display: none; }
+/* linha de cima, como no cabeçalho de uma página de teletexto: número da página à esquerda, data e hora à direita */
+[data-theme="tt"] .tt-row { display: flex; justify-content: space-between; gap: 12px; flex: 1 1 100%; margin: -4px 0 0; font-size: 22px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] #tt-clock { color: var(--tt1); }
+@media (max-width: 640px) {
+  [data-theme="tt"] .tt-top { flex: 1 1 100%; flex-direction: column; align-items: flex-start; gap: 10px; }
+  [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 19 / 5.6; }
+  [data-theme="tt"] .tt-top p { font-size: 22px; }
+}
+[data-theme="tt"] a.key { text-decoration: none; }
+[data-theme="tt"] a.key[hidden] { display: none; }
+/* linha de baixo, fixa: teclas de cor do teletexto para a disposição dos cartões */
+.tt-fast { display: none; }
+[data-theme="tt"] .tt-fast { display: flex; gap: 6px 28px; flex-wrap: wrap; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 8px 24px calc(8px + env(safe-area-inset-bottom)); background: #000; border-top: 4px solid var(--tt1); }
+[data-theme="tt"] .tt-fast button { all: unset; cursor: pointer; font: 400 24px/1 var(--font); padding: 2px 6px; }
+[data-theme="tt"] .tt-fast button:nth-child(1) { color: var(--tt4); } [data-theme="tt"] .tt-fast button:nth-child(2) { color: var(--tt2); }
+[data-theme="tt"] .tt-fast button:nth-child(3) { color: var(--tt1); } [data-theme="tt"] .tt-fast button:nth-child(4) { color: var(--tt0); }
+[data-theme="tt"] .tt-fast button:hover, [data-theme="tt"] .tt-fast button:focus-visible { background: currentColor; -webkit-text-fill-color: #000; outline: none; }
+[data-theme="tt"] body { padding-bottom: 64px; }
+@media (max-width: 640px) { [data-theme="tt"] .tt-fast { padding-left: 16px; padding-right: 16px; justify-content: space-between; } }
+/* frasco ao canto, onde o bicho e o multímetro estão fechados */
+.jar { all: unset; box-sizing: border-box; position: fixed; right: 24px; bottom: 76px; width: 172px; height: 196px; z-index: 799; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.jar-lid { display: block; width: 62%; height: 14px; background: var(--tt0, #19e6e6); box-shadow: 0 6px 0 -2px var(--tt0, #19e6e6); margin-bottom: 4px; transition: transform .25s steps(3); transform-origin: 0 100%; }
+.jar.open .jar-lid { transform: translate(-18px, -10px) rotate(-28deg); }
+.jar-glass { display: block; flex: 1; width: 100%; border: 4px solid var(--fg); border-top-width: 0; box-shadow: inset 0 4px 0 var(--fg); background: rgba(0, 0, 0, .88); }
+.jar.open .jar-glass { box-shadow: none; }
+.jar-label { position: absolute; left: 4px; right: 4px; bottom: 4px; background: var(--tt1, #ffee00); color: #000; font: 400 19px/1.15 var(--font); text-align: center; white-space: nowrap; overflow: hidden; }
+.jar:focus-visible .jar-glass { border-color: var(--tt1, #ffee00); }
+@media (max-width: 640px) { .jar { right: 12px; bottom: 70px; width: 132px; height: 150px; } .jar-label { font-size: 16px; } }
+/* bicho e multímetro em blocos de teletexto: cores puras, sem cantos redondos nem brilhos (as medidas ficam iguais) */
+[data-theme="tt"] .chip-body { background: var(--tt5); color: #000; font: 400 14px/1 var(--font); letter-spacing: 0; padding-left: 7px; }
+[data-theme="tt"] .chip-pin { width: 6px; background: var(--tt1); }
+[data-theme="tt"] .chip-notch { right: 0; top: 8px; width: 6px; height: 8px; border-radius: 0; background: #000; }
+[data-theme="tt"] .chip-led { right: 11px; top: 5px; width: 5px; height: 5px; background: var(--tt3); box-shadow: none; }
+[data-theme="tt"] .meter-body { background: var(--tt4); border: 0; left: -18px; top: -27px; width: 36px; height: 52px; gap: 5px; padding-top: 5px; }
+[data-theme="tt"] .meter-lcd { width: 30px; height: 13px; background: #000; border: 0; color: var(--tt1); font: 400 11px/1 var(--font); padding-right: 1px; }
+[data-theme="tt"] .meter-dial { border-radius: 0; background: #000; }
+[data-theme="tt"] .meter-dial::after { left: 6px; top: 2px; width: 2px; height: 6px; background: var(--tt5); }
+[data-theme="tt"] .meter-jacks i { width: 6px; height: 6px; border-radius: 0; background: var(--tt5); }
+[data-theme="tt"] .meter-jacks i + i { background: var(--tt3); box-shadow: none; }
+[data-theme="tt"] .wing { top: -33px; width: 20px; height: 8px; border-radius: 0; border: 0; background: var(--tt0); }
+[data-theme="tt"] .webs path { stroke-width: 2px; stroke-linecap: square; }
+[data-theme="tt"] .webs path[stroke-dasharray] { display: none; }
+
+/* P300 — problema de xadrez do dia (xadrez.js): tabuleiro em blocos, peças em letras, solução atrás de "revelar" */
+[data-theme="tt"] .card.xadrez { background: #000; color: var(--fg); cursor: pointer; }
+[data-theme="tt"] .card.xadrez .pad { padding: 6px 12px 12px; gap: 8px; }
+[data-theme="tt"] .card.xadrez h2 { font-size: 34px; line-height: .95; background: var(--tc); color: #000; margin: 0 -12px; padding: 4px 12px 5px; }
+.xb { display: grid; grid-template-columns: 16px repeat(8, 1fr); font-size: 28px; line-height: 1; user-select: none; }
+.xb b { aspect-ratio: 1; display: grid; place-items: center; font-weight: 400; }
+.xb b.l { background: #1a1aff; } .xb b.d { background: #000; }
+.xb b.w { color: #f2f2f2; } .xb b.k { color: var(--tt1); }
+.xb i.xc { font-style: normal; font-size: 16px; color: var(--tt0); display: grid; place-items: center; }
+.card.xadrez p { margin: 0; font-size: 20px; line-height: 1.08; }
+.card.xadrez .xq { color: var(--tt1); } .card.xadrez .xk { font-size: 16px; color: var(--tt0); } .card.xadrez .xd { font-size: 18px; }
+.card.xadrez .xs .xr { background: var(--tt4); color: #000; padding: 0 6px; }
+.card.xadrez .xs .xa { display: none; color: var(--tt2); }
+.card.xadrez .xs.on .xr { display: none; } .card.xadrez .xs.on .xa { display: inline; }

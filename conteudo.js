@@ -2,6 +2,12 @@
 // de "projetos" e preenche. Fotos vão para a pasta fotos/ (ver CLAUDE.md).
 window.LESTO = {
 
+  // entrada no topo (tema teletexto): "aproximadamente 0,99 pessoa" — o número oscila à volta de 1 e nunca dá 1,00 — e uma linha por baixo
+  entrada: {
+    pt: { antes: 'aproximadamente', unidade: 'pessoa', linha: '' },   // linha: segunda linha, por baixo (vazia = não aparece)
+    en: { antes: 'approximately', unidade: 'person', linha: '' }
+  },
+
   sobre: {
     pt: [
       'oleg genchev-yermak (nikolaev, 1993).',
