@@ -156,7 +156,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 
 /* ---- tema teletexto (3.º estado do botão de tema): os mesmos cartões, cada um como um pequeno ecrã de teletexto ---- */
 @font-face { font-family: "VT323"; src: url("fontes/vt323.woff2") format("woff2"); font-display: swap; }
-.tt-hd, canvas.mos, .tt-top { display: none; }
+.tt-hd, canvas.mos, .tt-top, .tt-row { display: none; }
 [data-theme="tt"] {
   --tt0: #19e6e6; --tt1: #ffee00; --tt2: #1fe51f; --tt3: #ff3df2; --tt4: #ff2a2a; --tt5: #f2f2f2;
   --pink: #ff3df2; --ink: #000000;
@@ -214,8 +214,9 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] #tt-n { font-weight: 400; color: #000; background: var(--tt1); padding: 0 4px; font-variant-numeric: tabular-nums; }
 [data-theme="tt"] #tt-tag { color: var(--fg); margin-top: 6px; }
 [data-theme="tt"] #tt-tag:empty { display: none; }
-[data-theme="tt"] #tt-clock { color: var(--tt1); margin-left: auto; padding: 0 12px; align-self: flex-start; }
-@media (max-width: 1000px) { [data-theme="tt"] #tt-clock { display: none; } }
+/* linha de cima, como no cabeçalho de uma página de teletexto: número da página à esquerda, data e hora à direita */
+[data-theme="tt"] .tt-row { display: flex; justify-content: space-between; gap: 12px; flex: 1 1 100%; margin: -4px 0 0; font-size: 22px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] #tt-clock { color: var(--tt1); }
 @media (max-width: 640px) {
   [data-theme="tt"] .tt-top { flex: 1 1 100%; flex-direction: column; align-items: flex-start; gap: 10px; }
   [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 19 / 5.6; }
