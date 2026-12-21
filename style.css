@@ -214,6 +214,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] #tt-who { color: var(--tt1); }
 [data-theme="tt"] #tt-n { font-weight: 400; color: #000; background: var(--tt1); padding: 0 4px; font-variant-numeric: tabular-nums; }
 [data-theme="tt"] #tt-tag { color: var(--fg); margin-top: 6px; }
+[data-theme="tt"] #tt-tag:empty { display: none; }
 [data-theme="tt"] #tt-clock { color: var(--tt1); margin-left: auto; padding: 0 12px; align-self: flex-start; }
 @media (max-width: 1000px) { [data-theme="tt"] #tt-clock { display: none; } }
 @media (max-width: 640px) {
