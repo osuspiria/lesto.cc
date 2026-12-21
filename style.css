@@ -240,7 +240,8 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 .jar.open .jar-glass { box-shadow: none; }
 .jar-label { position: absolute; left: 4px; right: 4px; bottom: 4px; background: var(--tt1, #ffee00); color: #000; font: 400 19px/1.15 var(--font); text-align: center; white-space: nowrap; overflow: hidden; }
 .jar:focus-visible .jar-glass { border-color: var(--tt1, #ffee00); }
-@media (max-width: 640px) { .jar { right: 12px; bottom: 70px; width: 132px; height: 150px; } .jar-label { font-size: 16px; } }
+/* telemóvel: o frasco deixa de estar fixo no ecrã e passa para o fim da página, depois dos cartões (só se vê ao chegar ao fundo) */
+@media (max-width: 640px) { .jar { position: relative; right: auto; bottom: auto; margin: 40px 16px 96px auto; width: 132px; height: 150px; } .jar-label { font-size: 16px; } }
 /* bicho e multímetro em blocos de teletexto: cores puras, sem cantos redondos nem brilhos (as medidas ficam iguais) */
 [data-theme="tt"] .chip-body { background: var(--tt5); color: #000; font: 400 14px/1 var(--font); letter-spacing: 0; padding-left: 7px; }
 [data-theme="tt"] .chip-pin { width: 6px; background: var(--tt1); }
