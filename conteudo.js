@@ -10,14 +10,14 @@ window.LESTO = {
 
   sobre: {
     pt: [
-      'oleg genchev-yermak (nikolaev, 1993).',
+      'oleg genchev-yermak (nikolaev, 1993). vive no porto.',
       'tens uma ideia e ainda não sabes como a pôr a funcionar? escreve-me.',
       'membro do coletivo kindergarten.',
       'isto é um arquivo.',
       'ping@lesto.cc'
     ],
     en: [
-      'oleg genchev-yermak (nikolaev, 1993).',
+      'oleg genchev-yermak (nikolaev, 1993). lives in porto.',
       'got an idea and don’t know yet how to make it work? write to me.',
       'member of the kindergarten collective.',
       'this is an archive.',
