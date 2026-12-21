@@ -66,10 +66,9 @@
   }
   const PHOTO_ROWS = 19;
   function photo(src, alt) {
-    return { n: PHOTO_ROWS, html: `<div class="r" style="height:calc(var(--lh)*${PHOTO_ROWS})"><span class="mos" style="--n:40;height:100%" data-act="reveal"><canvas data-photo="${esc(src)}" width="160" height="${PHOTO_ROWS * 6}"></canvas><img src="${esc(src)}" alt="${esc(alt)}" hidden></span></div>` };
+    return { n: PHOTO_ROWS, html: `<div class="r" style="height:calc(var(--lh)*${PHOTO_ROWS})"><span class="mos" style="--n:40;height:100%" data-act="reveal"><canvas data-photo="${esc(src)}" width="240" height="${PHOTO_ROWS * 9}"></canvas><img src="${esc(src)}" alt="${esc(alt)}" hidden></span></div>` };
   }
-  // fotografia → 160 × 114 "pixels" de mosaico em 8 cores (cada canal ligado ou desligado, com trama ordenada)
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  // fotografia → 240 × 171 "pixels" de mosaico em 8 cores (cada canal ligado ou desligado, com difusão de erro)
   function paintPhoto(cv) {
     const im = new Image();
     im.onload = () => {
@@ -80,10 +79,14 @@
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
       g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
       try {
-        const d = g.getImageData(0, 0, W, H), p = d.data;
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          const i = (y * W + x) * 4, t = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 * 255;
-          for (let c = 0; c < 3; c++) p[i + c] = (p[i + c] - 128) * 1.25 + 138 > t ? 255 : 0;
+        const d = g.getImageData(0, 0, W, H), p = d.data, f = new Float32Array(W * H * 3);
+        for (let i = 0, j = 0; i < p.length; i += 4, j += 3) for (let c = 0; c < 3; c++) f[j + c] = (p[i + c] - 128) * 1.15 + 134;
+        // difusão de erro (Floyd–Steinberg): cada canal fica ligado ou desligado e a diferença passa para os pixels vizinhos
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) {
+          const j = (y * W + x) * 3 + c, v = f[j] > 127 ? 255 : 0, e = f[j] - v;
+          p[(y * W + x) * 4 + c] = v;
+          if (x + 1 < W) f[j + 3] += e * 7 / 16;
+          if (y + 1 < H) { if (x > 0) f[j + W * 3 - 3] += e * 3 / 16; f[j + W * 3] += e * 5 / 16; if (x + 1 < W) f[j + W * 3 + 3] += e / 16; }
         }
         g.putImageData(d, 0, 0);
       } catch (e) { cv.nextElementSibling.hidden = false; } // sem acesso aos pixels (ficheiro aberto do disco): mostra a fotografia
