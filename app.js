@@ -15,7 +15,7 @@
   const theme = 'tt'; // o site passou a ter só o aspeto de teletexto (fundo preto)
   const canvas = $('#canvas'), modal = $('#modal');
   const W = { about: 340, contact: 300, xadrez: 300 };
-  const XQ = (window.LESTO_XADREZ || []).filter((q) => q && q.fen); let xShow = false; // problema de xadrez do dia (xadrez.js)
+  const XQ = /xadrez/.test(location.hash) ? (window.LESTO_XADREZ || []).filter((q) => q && q.fen) : []; // fora da página principal: o cartão só aparece em lesto.cc/#xadrez let xShow = false; // problema de xadrez do dia (xadrez.js)
   let pos = {}, z = 10, width = 0, drag = null;
 
   const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', ...(XQ.length ? ['xadrez'] : [])];
