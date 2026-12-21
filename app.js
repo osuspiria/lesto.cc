@@ -103,14 +103,17 @@
   // topo em teletexto: logótipo em blocos, "aproximadamente 0,99 pessoa" (o número varia) e data/hora como no cabeçalho de uma página
   const TTG = { l: '100100100100111', e: '111100110100111', s: '111100111001111', t: '111010010010010', o: '111101101101111' };
   const TTD = { pt: [['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']], en: [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']] };
-  // à esquerda do nome, o sinal "aproximadamente" (≈) em blocos: duas ondas de 7×2, como o símbolo riscado ao lado de um nome no teletexto
-  const TTM = ['0110001', '1001110', '0000000', '0110001', '1001110'], TTX = 9;
-  (() => { const g = $('#tt-logo').getContext('2d'); g.fillStyle = '#19e6e6'; TTM.forEach((r, y) => r.split('').forEach((b, x) => { if (b === '1') g.fillRect(x, y, 1, 1); })); 'lesto'.split('').forEach((ch, k) => TTG[ch].split('').forEach((b, i) => { if (b === '1') g.fillRect(TTX + k * 4 + (i % 3), Math.floor(i / 3), 1, 1); })); })();
+  // à esquerda do nome, uma pessoa em blocos a quem falta um bloco (o pé direito): "aproximadamente uma pessoa". O bloco em falta pisca, como o "flash" do teletexto
+  const TTM = ['10101', '01110', '00100', '01010', '01010'], TTF = [3, 4], TTX = 7;
+  const ttLogo = $('#tt-logo').getContext('2d');
+  const ttFoot = (on) => { ttLogo.clearRect(TTF[0], TTF[1], 1, 1); if (on) { ttLogo.fillStyle = '#19e6e6'; ttLogo.fillRect(TTF[0], TTF[1], 1, 1); } };
+  (() => { const g = ttLogo; g.fillStyle = '#19e6e6'; TTM.forEach((r, y) => r.split('').forEach((b, x) => { if (b === '1') g.fillRect(x, y, 1, 1); })); 'lesto'.split('').forEach((ch, k) => TTG[ch].split('').forEach((b, i) => { if (b === '1') g.fillRect(TTX + k * 4 + (i % 3), Math.floor(i / 3), 1, 1); })); ttFoot(false); })();
   let ttK = 0;
   function ttTick() {
     if (theme !== 'tt') return;
     const d = new Date(), p2 = (v) => String(v).padStart(2, '0'), n = TTD[lang];
     $('#tt-clock').textContent = `${n[0][d.getDay()]} ${p2(d.getDate())} ${n[1][d.getMonth()]} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) ttFoot(d.getSeconds() % 4 === 3); // o pé aparece um segundo em cada quatro
     if (ttK++ % 2 === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let v = 1 + (Math.random() - 0.5) * 0.14; if (Math.round(v * 100) === 100) v = Math.random() < 0.5 ? 0.99 : 1.01;
       $('#tt-n').textContent = v.toFixed(2).replace('.', lang === 'pt' ? ',' : '.');
