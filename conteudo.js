@@ -2,6 +2,12 @@
 // de "projetos" e preenche. Fotos vão para a pasta fotos/ (ver CLAUDE.md).
 window.LESTO = {
 
+  // entrada, fixa no topo: leitura de instrumento "≈ 0,98 pessoa" (o número nunca chega a 1) e uma linha seca por baixo
+  entrada: {
+    pt: { frase: 'aproximadamente uma pessoa', unidade: 'pessoa', linha: 'eletrónica · código · mecânica' },
+    en: { frase: 'approximately one person', unidade: 'person', linha: 'electronics · code · mechanics' }
+  },
+
   sobre: {
     pt: [
       'oleg genchev-yermak (nikolaev, 1993).',
