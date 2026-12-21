@@ -256,3 +256,18 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .wing { top: -33px; width: 20px; height: 8px; border-radius: 0; border: 0; background: var(--tt0); }
 [data-theme="tt"] .webs path { stroke-width: 2px; stroke-linecap: square; }
 [data-theme="tt"] .webs path[stroke-dasharray] { display: none; }
+
+/* P300 — problema de xadrez do dia (xadrez.js): tabuleiro em blocos, peças em letras, solução atrás de "revelar" */
+[data-theme="tt"] .card.xadrez { background: #000; color: var(--fg); cursor: pointer; }
+[data-theme="tt"] .card.xadrez .pad { padding: 6px 12px 12px; gap: 8px; }
+[data-theme="tt"] .card.xadrez h2 { font-size: 34px; line-height: .95; background: var(--tc); color: #000; margin: 0 -12px; padding: 4px 12px 5px; }
+.xb { display: grid; grid-template-columns: 16px repeat(8, 1fr); font-size: 28px; line-height: 1; user-select: none; }
+.xb b { aspect-ratio: 1; display: grid; place-items: center; font-weight: 400; }
+.xb b.l { background: #1a1aff; } .xb b.d { background: #000; }
+.xb b.w { color: #f2f2f2; } .xb b.k { color: var(--tt1); }
+.xb i.xc { font-style: normal; font-size: 16px; color: var(--tt0); display: grid; place-items: center; }
+.card.xadrez p { margin: 0; font-size: 20px; line-height: 1.08; }
+.card.xadrez .xq { color: var(--tt1); } .card.xadrez .xk { font-size: 16px; color: var(--tt0); } .card.xadrez .xd { font-size: 18px; }
+.card.xadrez .xs .xr { background: var(--tt4); color: #000; padding: 0 6px; }
+.card.xadrez .xs .xa { display: none; color: var(--tt2); }
+.card.xadrez .xs.on .xr { display: none; } .card.xadrez .xs.on .xa { display: inline; }

@@ -1,9 +1,9 @@
 (() => {
   const D = window.LESTO;
   const UI = {
-    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', jar: 'em manutenção', loose: 'à solta', jarTip: 'abrir o frasco', shuffle: 'baralhar', align: 'alinhar', top: 'topo', other: 'en', dark: 'modo escuro', light: 'modo claro',
+    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', chess: 'xadrez', xw: 'jogam as brancas', xb: 'jogam as pretas', xm: 'mate em', xl: 'MAIÚSCULAS brancas · minúsculas pretas', reveal: 'revelar', jar: 'em manutenção', loose: 'à solta', jarTip: 'abrir o frasco', shuffle: 'baralhar', align: 'alinhar', top: 'topo', other: 'en', dark: 'modo escuro', light: 'modo claro',
       with: 'com', what: 'o quê', where: 'onde', see: 'ver peça', close: 'fechar', footer: 'eletrónica, programação e sistemas para arte e cultura' },
-    en: { about: 'about', contacts: 'contacts', contact: 'contact', jar: 'under maintenance', loose: 'on the loose', jarTip: 'open the jar', shuffle: 'shuffle', align: 'align', top: 'top', other: 'pt', dark: 'dark mode', light: 'light mode',
+    en: { about: 'about', contacts: 'contacts', contact: 'contact', chess: 'chess', xw: 'white to move', xb: 'black to move', xm: 'mate in', xl: 'CAPITALS white · small letters black', reveal: 'reveal', jar: 'under maintenance', loose: 'on the loose', jarTip: 'open the jar', shuffle: 'shuffle', align: 'align', top: 'top', other: 'pt', dark: 'dark mode', light: 'light mode',
       with: 'with', what: 'what', where: 'where', see: 'see the work', close: 'close', footer: 'electronics, programming and systems for art and culture' }
   };
   const $ = (s) => document.querySelector(s);
@@ -14,16 +14,17 @@
   let lang = store.get('lesto-lang') || ((navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en');
   const theme = 'tt'; // o site passou a ter só o aspeto de teletexto (fundo preto)
   const canvas = $('#canvas'), modal = $('#modal');
-  const W = { about: 340, contact: 300 };
+  const W = { about: 340, contact: 300, xadrez: 300 };
+  const XQ = (window.LESTO_XADREZ || []).filter((q) => q && q.fen); let xShow = false; // problema de xadrez do dia (xadrez.js)
   let pos = {}, z = 10, width = 0, drag = null;
 
-  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about'];
+  const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about', ...(XQ.length ? ['xadrez'] : [])];
   // ordem por data, do mais recente para o mais antigo (lê o ano e o mês de `data.pt`; sem data fica pela ordem do ficheiro)
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const quando = (p) => { const d = String((p.data && p.data.pt) || '').toLowerCase(), y = /(\d{4})/.exec(d), m = MESES.findIndex((k) => d.includes(k)); return y ? +y[1] * 12 + Math.max(0, m) : -1; };
   const byDate = () => D.projetos.map((p, i) => i).sort((a, b) => quando(D.projetos[b]) - quando(D.projetos[a]) || a - b);
   const rank = (id) => byDate().indexOf(+id.slice(1));
-  const sorted = () => [...byDate().map((i) => 'p' + i), 'about'];
+  const sorted = () => [...byDate().map((i) => 'p' + i), 'about', ...(XQ.length ? ['xadrez'] : [])];
   const cardW = (id) => Math.min(W[id] || 250, Math.max(200, width - 48));
 
   const photosOf = (p) => [...(p.foto ? [p.foto] : []), ...(p.fotos || [])].filter(Boolean);
@@ -68,8 +69,25 @@
     });
   }, 250);
 
+  // P300: problema de xadrez do dia. Tabuleiro em blocos, peças em letras (MAIÚSCULAS = brancas, minúsculas = pretas); a solução abre com "revelar"
+  const xHoje = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % XQ.length; };
+  const xPt = (s) => (lang === 'pt' ? s.replace(/[KQRN]/g, (c) => ({ K: 'R', Q: 'D', R: 'T', N: 'C' }[c])) : s);
+  function xadrezHTML() {
+    const t = UI[lang], k = xHoje(), q = XQ[k], f = q.fen.split(' '), side = f[1] === 'b' ? 'b' : 'w';
+    const rows = f[0].split('/').map((r) => r.replace(/\d/g, (n) => ' '.repeat(+n)).split(''));
+    let g = '';
+    rows.forEach((r, y) => { g += `<i class="xc">${8 - y}</i>`; r.forEach((c, x) => { const w = c !== ' ' && c === c.toUpperCase(); g += `<b class="${(x + y) % 2 ? 'd' : 'l'}${c === ' ' ? '' : w ? ' w' : ' k'}">${c === ' ' ? '' : w ? xPt(c) : xPt(c.toUpperCase()).toLowerCase()}</b>`; }); });
+    g += '<i class="xc"></i>' + 'abcdefgh'.split('').map((c) => `<i class="xc">${c}</i>`).join('');
+    const m = String(q.sol || '').split(' ').filter(Boolean); let sol = '', n = 1;
+    if (side === 'b' && m.length) sol = '1... ' + xPt(m.shift()) + ' ', n = 2;
+    for (let i = 0; i < m.length; i += 2) sol += `${n++}. ${xPt(m[i])}${m[i + 1] ? ' ' + xPt(m[i + 1]) : ''} `;
+    const p2 = (v) => String(v).padStart(2, '0');
+    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P300</span><span>${p2(k + 1)}/${p2(XQ.length)}</span></div><h2>${t.chess}</h2><div class="xb" role="img" aria-label="${esc(q.fen)}">${g}</div><p class="xq">${side === 'w' ? t.xw : t.xb} · ${t.xm} ${+q.mate || 1}</p><p class="xk">${t.xl}</p>${q.de ? `<p class="xd">${esc(tr(q.de))}</p>` : ''}<p class="xs${xShow ? ' on' : ''}"><span class="xr">${t.reveal}</span><span class="xa">${esc(sol.trim())}</span></p></div>`;
+  }
+
   function cardHTML(id) {
     const t = UI[lang];
+    if (id === 'xadrez') return xadrezHTML();
     if (id === 'about') {
       const s = D.sobre;
       return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P200</span><span></span></div><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
@@ -108,7 +126,7 @@
     $('#f-shuffle').textContent = t.shuffle; $('#f-align').textContent = t.align; $('#f-top').textContent = t.top;
     const ig = (D.contacto || {}).instagram; $('#k-ig').hidden = !ig;
     if (ig) { $('#k-ig').href = 'https://instagram.com/' + ig; $('#k-ig').title = 'instagram @' + ig; $('#k-ig').setAttribute('aria-label', 'instagram @' + ig); }
-    canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : 5})">${cardHTML(id)}</div>`).join('');
+    canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : id === 'xadrez' ? 2 : 5})">${cardHTML(id)}</div>`).join('');
     canvas.querySelectorAll('.card').forEach((el) => { el.addEventListener('pointerdown', down); el.querySelectorAll('img').forEach((im) => im.addEventListener('load', () => (tidyOn ? tidy() : fitHeight()))); });
     if (Object.keys(pos).length && !tidyOn) place(); else arrange();
     mosaics();
@@ -163,9 +181,10 @@
     const els = {}; canvas.querySelectorAll('.card').forEach((el) => { els[el.dataset.id] = el; el.style.width = cardW(el.dataset.id) + 'px'; });
     // espalhado, mas com ordem no tempo: o mais recente fica perto do início e por cima; o mais antigo vai para o fundo.
     // (vizinhos trocam de lugar de vez em quando, para não sair sempre igual; o "sobre" entra num sítio ao acaso do início)
-    const order = sorted().filter((id) => id !== 'about');
+    const order = sorted().filter((id) => id !== 'about' && id !== 'xadrez');
     for (let i = 0; i < order.length - 1; i++) if (Math.random() < 0.3) { const t = order[i]; order[i] = order[i + 1]; order[i + 1] = t; i++; }
     order.splice(narrow ? 0 : 1 + Math.floor(Math.random() * Math.min(3, order.length)), 0, 'about');
+    if (XQ.length) order.splice(narrow ? 2 : 2 + Math.floor(Math.random() * Math.min(3, order.length - 1)), 0, 'xadrez');
     let rowTop = 32;
     for (let i = 0; i < order.length; i += cols) {
       const row = order.slice(i, i + cols);
@@ -243,7 +262,7 @@
   const end = (cancel) => () => {
     const d = drag; drag = null; if (!d) return;
     clearTimeout(d.timer); d.el.classList.remove('lifted');
-    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); }
+    if (!cancel && !d.moved && !d.armed) { if (d.id[0] === 'p') open(+d.id.slice(1)); else if (d.id === 'about') openAbout(); else if (d.id === 'xadrez') { xShow = !xShow; const s = d.el.querySelector('.xs'); if (s) s.classList.toggle('on', xShow); } }
     place();
   };
   window.addEventListener('pointerup', end(false));
