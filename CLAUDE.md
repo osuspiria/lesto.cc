@@ -43,7 +43,7 @@ O site tem só este aspeto (`data-theme="tt"`, fundo preto; os temas claro e esc
 O bicho (circuito integrado) e o multímetro voador estão fechados num frasco ao canto de baixo, à direita, com a etiqueta "em manutenção". Um clique no frasco solta-os durante um minuto (a etiqueta mostra a contagem); depois, ou com outro clique, voltam para dentro. Os dois estão desenhados em blocos de teletexto (cores puras, sem cantos redondos). Código junto ao do bicho em `app.js` (`jail`, `caged`, `jarBox`); estilo `.jar` no fim de `style.css`.
 
 ## Espalhado / arrumado
-Na linha fixa do fundo do ecrã (teclas de cor, como no teletexto) há `baralhar` (espalha de novo, ao acaso), `alinhar` (linhas direitas) e `topo` (volta ao início). Nos dois casos a ordem é por data (`data.pt`: ano e mês), do mais recente para o mais antigo. Espalhados: inclinados e com posições ao acaso, mas o mais recente fica perto do início e por cima, o mais antigo vai para o fundo. Arrumados: linhas direitas, sem inclinação, com o "sobre" no fim. A escolha fica guardada no browser. Por omissão: espalhado.
+Na linha fixa do fundo do ecrã (teclas de cor, como no teletexto) há `baralhar` (espalha de novo, ao acaso), `alinhar` (linhas direitas) e `topo` (volta ao início). Nos dois casos a ordem é por data (`data.pt`: ano e mês), do mais recente para o mais antigo. Espalhados: direitos (sem inclinação), com posições ao acaso aos saltos de uma célula de 24 px, podendo sobrepor-se um pouco; o mais recente fica perto do início e por cima, o mais antigo vai para o fundo. Arrumados: linhas direitas, sem inclinação, com o "sobre" no fim. A escolha fica guardada no browser. Por omissão: espalhado.
 
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.

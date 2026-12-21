@@ -137,11 +137,14 @@
     canvas.querySelectorAll('canvas.mos').forEach((cv) => { const im = cv.nextElementSibling; if (im && im.complete) mosaic(cv); else if (im) { im.loading = 'eager'; im.addEventListener('load', () => mosaic(cv), { once: true }); } });
   }
 
+  const CELL = 24;
   function place() {
     canvas.querySelectorAll('.card').forEach((el) => {
       const id = el.dataset.id, p = pos[id]; if (!p) return;
       el.style.width = cardW(id) + 'px';
-      el.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px) rotate(${drag && drag.id === id && (drag.moved || drag.armed) ? 0 : p.r}deg)`;
+      // sem inclinação (no teletexto tudo está direito); espalhados, os cartões andam aos saltos de uma célula (CELL), como janelas num ecrã antigo
+      const sx = tidyOn ? Math.round(p.x) : Math.round(p.x / CELL) * CELL, sy = tidyOn ? Math.round(p.y) : Math.round(p.y / CELL) * CELL;
+      el.style.transform = `translate(${sx}px,${sy}px)`;
       el.style.zIndex = p.z;
     });
     fitHeight();
@@ -163,17 +166,14 @@
     const order = sorted().filter((id) => id !== 'about');
     for (let i = 0; i < order.length - 1; i++) if (Math.random() < 0.3) { const t = order[i]; order[i] = order[i + 1]; order[i + 1] = t; i++; }
     order.splice(narrow ? 0 : 1 + Math.floor(Math.random() * Math.min(3, order.length)), 0, 'about');
-    // inclinação: ângulos bem diferentes entre cartões (quase direito até bem torto) e o lado a mudar quase sempre de um para o seguinte
-    let sgn = Math.random() < 0.5 ? -1 : 1;
-    const tilt = () => { if (Math.random() < 0.7) sgn = -sgn; const m = narrow ? 0.8 + Math.random() * 4.2 : 1 + Math.random() * 8; return +(sgn * m).toFixed(2); };
     let rowTop = 32;
     for (let i = 0; i < order.length; i += cols) {
       const row = order.slice(i, i + cols);
       let rowH = 0;
       row.forEach((id, col) => {
         const w = cardW(id), slack = Math.max(0, cellW - w);
-        const y = rowTop + Math.random() * (narrow ? 16 : 60);
-        pos[id] = { x: Math.max(16, Math.min(width - w - 16, 16 + col * cellW + Math.random() * slack)), y, r: tilt(), z: ++z };
+        const y = rowTop + Math.random() * (narrow ? 24 : 120);
+        pos[id] = { x: Math.max(16, Math.min(width - w - 16, 16 + col * cellW + Math.random() * slack + (narrow ? 0 : (Math.random() - 0.5) * 96))), y, r: 0, z: ++z };
         rowH = Math.max(rowH, y - rowTop + (els[id] ? els[id].offsetHeight : 300));
       });
       rowTop += rowH + (narrow ? 28 : 48);
@@ -211,7 +211,7 @@
   function bringUp(id) {
     const hd = $('.top').offsetHeight, top = Math.max(0, hd - canvas.getBoundingClientRect().top) + 24;
     const w = cardW(id);
-    pos[id] = { ...pos[id], x: Math.max(16, (width - w) / 2 + (Math.random() - 0.5) * 80), y: top, r: +((Math.random() < 0.5 ? -1 : 1) * (1 + Math.random() * 4)).toFixed(2), z: ++z };
+    pos[id] = { ...pos[id], x: Math.max(16, (width - w) / 2 + (Math.random() - 0.5) * 80), y: top, r: 0, z: ++z };
     place();
   }
 
