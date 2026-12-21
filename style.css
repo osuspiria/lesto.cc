@@ -125,7 +125,7 @@ body.locked { overflow: hidden; }
 .meter-jacks i { width: 5px; height: 5px; border-radius: 50%; background: var(--chip); }
 .meter-jacks i + i { box-shadow: inset 0 0 0 1.5px var(--pink); }
 .wing { position: absolute; top: -34px; width: 22px; height: 13px; border-radius: 50%; background: var(--wing); border: 1.5px solid var(--chip); z-index: -1; }
-.webs { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 49; overflow: visible; }
+.webs { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 800; overflow: visible; }
 
 @media (max-width: 640px) {
   .top { padding: 12px 16px; }
@@ -233,3 +233,12 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .tt-fast button:hover, [data-theme="tt"] .tt-fast button:focus-visible { background: currentColor; -webkit-text-fill-color: #000; outline: none; }
 [data-theme="tt"] body { padding-bottom: 64px; }
 @media (max-width: 640px) { [data-theme="tt"] .tt-fast { padding-left: 16px; padding-right: 16px; justify-content: space-between; } }
+/* frasco ao canto, onde o bicho e o multímetro estão fechados */
+.jar { all: unset; box-sizing: border-box; position: fixed; right: 24px; bottom: 76px; width: 172px; height: 196px; z-index: 799; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.jar-lid { display: block; width: 62%; height: 14px; background: var(--tt0, #19e6e6); box-shadow: 0 6px 0 -2px var(--tt0, #19e6e6); margin-bottom: 4px; transition: transform .25s steps(3); transform-origin: 0 100%; }
+.jar.open .jar-lid { transform: translate(-18px, -10px) rotate(-28deg); }
+.jar-glass { display: block; flex: 1; width: 100%; border: 4px solid var(--fg); border-top-width: 0; box-shadow: inset 0 4px 0 var(--fg); background: rgba(0, 0, 0, .88); }
+.jar.open .jar-glass { box-shadow: none; }
+.jar-label { position: absolute; left: 4px; right: 4px; bottom: 4px; background: var(--tt1, #ffee00); color: #000; font: 400 19px/1.15 var(--font); text-align: center; white-space: nowrap; overflow: hidden; }
+.jar:focus-visible .jar-glass { border-color: var(--tt1, #ffee00); }
+@media (max-width: 640px) { .jar { right: 12px; bottom: 70px; width: 132px; height: 150px; } .jar-label { font-size: 16px; } }

@@ -1,9 +1,9 @@
 (() => {
   const D = window.LESTO;
   const UI = {
-    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', shuffle: 'baralhar', align: 'alinhar', top: 'topo', other: 'en', dark: 'modo escuro', light: 'modo claro',
+    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', jar: 'em manutenção', loose: 'à solta', jarTip: 'abrir o frasco', shuffle: 'baralhar', align: 'alinhar', top: 'topo', other: 'en', dark: 'modo escuro', light: 'modo claro',
       with: 'com', what: 'o quê', where: 'onde', see: 'ver peça', close: 'fechar', footer: 'eletrónica, programação e sistemas para arte e cultura' },
-    en: { about: 'about', contacts: 'contacts', contact: 'contact', shuffle: 'shuffle', align: 'align', top: 'top', other: 'pt', dark: 'dark mode', light: 'light mode',
+    en: { about: 'about', contacts: 'contacts', contact: 'contact', jar: 'under maintenance', loose: 'on the loose', jarTip: 'open the jar', shuffle: 'shuffle', align: 'align', top: 'top', other: 'pt', dark: 'dark mode', light: 'light mode',
       with: 'with', what: 'what', where: 'where', see: 'see the work', close: 'close', footer: 'electronics, programming and systems for art and culture' }
   };
   const $ = (s) => document.querySelector(s);
@@ -104,6 +104,7 @@
     const en = (D.entrada || {})[lang] || {};
     $('#tt-a').textContent = en.antes || ''; $('#tt-u').textContent = en.unidade || ''; $('#tt-tag').textContent = en.linha || '';
     $('#tt-n').textContent = lang === 'pt' ? '0,99' : '0.99'; ttK = 1; ttTick();
+    try { jarText(); } catch (e) { /* na primeira vez o frasco ainda não existe */ }
     $('#f-shuffle').textContent = t.shuffle; $('#f-align').textContent = t.align; $('#f-top').textContent = t.top;
     const ig = (D.contacto || {}).instagram; $('#k-ig').hidden = !ig;
     if (ig) { $('#k-ig').href = 'https://instagram.com/' + ig; $('#k-ig').title = 'instagram @' + ig; $('#k-ig').setAttribute('aria-label', 'instagram @' + ig); }
@@ -343,14 +344,14 @@
     splats.push(s);
   });
 
-  const meter = mk('div', 'critter', document.body); meter.style.zIndex = 50;
+  const meter = mk('div', 'critter', document.body); meter.style.zIndex = 801;
   const body = mk('div', 'meter-body', meter);
   const lcd = mk('div', 'meter-lcd', body); lcd.textContent = '- - -';
   mk('div', 'meter-dial', body);
   const jk = mk('div', 'meter-jacks', body); mk('i', '', jk); mk('i', '', jk);
   const wings = [0, 1].map((i) => { const w = mk('div', 'wing', meter); w.style.left = i ? '6px' : '-28px'; w.style.transformOrigin = i ? '0% 100%' : '100% 100%'; return w; });
 
-  const chip = mk('div', 'critter', document.body); chip.style.zIndex = 51;
+  const chip = mk('div', 'critter', document.body); chip.style.zIndex = 802;
   const hit = mk('div', 'chip-hit', chip); hit.title = 'lesto-555';
   const legs = [];
   for (let i = 0; i < 8; i++) {
@@ -365,8 +366,20 @@
   const m = { x: s.x + 120, y: s.y - 40, vx: 0, vy: 0, tilt: 0, t: 0 };
   const pr = { mode: 'idle', t: 0, timer: 2, pins: [1, 6], read: '- - -' };
   const READS = ['4.98 V', '3.31 V', '12.0 V', '0.00 Ω', '1.21 kΩ', '220 Ω', '0.72 V', 'OL'];
-  const pick = () => { s.tx = 40 + Math.random() * (vw() - 80); s.ty = 100 + Math.random() * (vh() - 150); };
-  pick();
+  // frasco: o bicho e o multímetro estão fechados num frasco ao canto ("em manutenção"). Um clique no frasco solta-os
+  // durante um minuto; depois (ou com outro clique) são apanhados e voltam lá para dentro.
+  const jar = $('#jar'), LOOSE = 60;
+  let jail = true, caged = true, looseT = 0;
+  const jarBox = () => { const r = jar.querySelector('.jar-glass').getBoundingClientRect(); return { x0: r.left + 36, x1: r.right - 36, y0: r.top + 28, y1: r.bottom - 28, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, w: r.width, h: r.height }; };
+  const clamp = (v, a, b) => (b < a ? (a + b) / 2 : Math.max(a, Math.min(b, v)));
+  const jarText = () => { const t = UI[lang]; $('#jar-label').textContent = jail ? t.jar : `${t.loose} ${Math.floor(looseT / 60)}:${String(Math.ceil(looseT) % 60).padStart(2, '0')}`; jar.title = t.jarTip; jar.setAttribute('aria-label', t.jarTip); jar.classList.toggle('open', !jail); };
+  const pick = () => {
+    if (jail) { const b = jarBox(); s.tx = b.x0 + Math.random() * Math.max(0, b.x1 - b.x0); s.ty = b.y0 + Math.random() * Math.max(0, b.y1 - b.y0); }
+    else { s.tx = 40 + Math.random() * (vw() - 80); s.ty = 100 + Math.random() * (vh() - 190); }
+  };
+  jar.onclick = () => { jail = !jail; caged = false; looseT = jail ? 0 : LOOSE; s.pause = 0; s.boost = jail ? 6 : 1.4; pick(); jarText(); };
+  (() => { const b = jarBox(); s.x = b.cx; s.y = b.cy; m.x = b.cx; m.y = b.cy - 20; })();
+  pick(); jarText();
   hit.addEventListener('click', () => { s.pause = 0; s.boost = 1.4; pick(); });
   const pinPos = (i) => {
     const lx = -22.5 + (i % 4) * 12, ly = i < 4 ? -19 : 20, c = Math.cos(s.a), sn = Math.sin(s.a);
@@ -382,7 +395,7 @@
     if (s.pause > 0) s.pause -= dt;
     else {
       const dx = s.tx - s.x, dy = s.ty - s.y, d = Math.hypot(dx, dy);
-      if (d < 8) { if (Math.random() < 0.55) s.pause = 0.8 + Math.random() * 2.5; pick(); }
+      if (d < 8) { if (jail) caged = true; if (Math.random() < 0.55) s.pause = jail ? 0.3 + Math.random() * 0.9 : 0.8 + Math.random() * 2.5; pick(); }
       else {
         let da = Math.atan2(dy, dx) - s.a; da = Math.atan2(Math.sin(da), Math.cos(da));
         s.a += da * Math.min(1, dt * (s.boost > 0 ? 9 : 3.5));
@@ -391,14 +404,20 @@
       }
     }
     if (s.boost > 0) s.boost -= dt;
+    if (!jail) { const before = Math.ceil(looseT); looseT -= dt; if (looseT <= 0) { jail = true; caged = false; s.pause = 0; s.boost = 6; pick(); jarText(); } else if (Math.ceil(looseT) !== before) jarText(); }
+    const jb = jail ? jarBox() : null;
+    if (jail && !caged && s.x > jb.x0 - 10 && s.x < jb.x1 + 10 && s.y > jb.y0 - 10 && s.y < jb.y1 + 10) caged = true;
+    if (caged) { s.x = clamp(s.x, jb.x0, jb.x1); s.y = clamp(s.y, jb.y0, jb.y1); }
     chip.style.transform = `translate(${s.x}px,${s.y}px) rotate(${s.a}rad)`;
     legs.forEach((l, i) => {
       const p = s.ph + (((i % 4) + (i < 4 ? 0 : 1)) % 2 ? Math.PI : 0);
       l.style.transform = `translateX(${moving ? Math.sin(p) * 3.2 : 0}px) scaleY(${1 - (moving ? Math.max(0, Math.cos(p)) * 0.4 : 0)})`;
     });
-    const gx = s.x - Math.cos(s.a) * 100, gy = s.y - Math.sin(s.a) * 100 - 45;
+    let gx = s.x - Math.cos(s.a) * 100, gy = s.y - Math.sin(s.a) * 100 - 45;
+    if (caged) { gx = jb.cx + Math.sin(m.t * 0.9) * jb.w * 0.24; gy = jb.cy - jb.h * 0.16 + Math.cos(m.t * 1.3) * jb.h * 0.14; }
     m.vx += ((gx - m.x) * 3 - m.vx * 2.6) * dt; m.vy += ((gy - m.y) * 3 - m.vy * 2.6) * dt;
     m.x += m.vx * dt; m.y += m.vy * dt; m.t += dt;
+    if (caged) { const x = clamp(m.x, jb.x0 - 12, jb.x1 + 12), y = clamp(m.y, jb.y0 + 6, jb.y1 - 2); if (x !== m.x) { m.x = x; m.vx *= -0.5; } if (y !== m.y) { m.y = y; m.vy *= -0.5; } }
     m.tilt += (Math.max(-14, Math.min(14, m.vx * 0.12)) - m.tilt) * Math.min(1, dt * 4);
     const bob = Math.sin(m.t * 2.4) * 4;
     meter.style.transform = `translate3d(${m.x.toFixed(2)}px,${(m.y + bob).toFixed(2)}px,0) rotate(${m.tilt.toFixed(2)}deg)`;
