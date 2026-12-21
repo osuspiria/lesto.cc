@@ -50,8 +50,10 @@ img { display: block; max-width: 100%; }
 .key:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--fg); }
 .key:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 .key svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.i-sun { display: none; }
-[data-theme="dark"] .i-sun { display: block; }
+.i-sun, .i-tt { display: none; }
+[data-theme="dark"] .i-tt { display: block; }
+[data-theme="tt"] .i-sun { display: block; }
+[data-theme="tt"] .i-moon { display: none; }
 [data-theme="dark"] .i-moon { display: none; }
 
 /* canvas + cards */
@@ -151,3 +153,55 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 .sch.big.go .n rect { animation-name: sch-box-big; }
 @keyframes sch-box-big { 0% { fill: var(--pink); } 100% { fill: var(--bg); } }
 @keyframes sch-txt { 0% { fill: var(--ink); } 100% { fill: var(--fg); } }
+
+/* ---- tema teletexto (3.º estado do botão de tema): os mesmos cartões, cada um como um pequeno ecrã de teletexto ---- */
+@font-face { font-family: "VT323"; src: url("fontes/vt323.woff2") format("woff2"); font-display: swap; }
+.tt-hd, canvas.mos { display: none; }
+[data-theme="tt"] {
+  --tt0: #19e6e6; --tt1: #ffee00; --tt2: #1fe51f; --tt3: #ff3df2; --tt4: #ff2a2a; --tt5: #f2f2f2;
+  --pink: #ff3df2; --ink: #000000;
+  --bg: #000000; --fg: #f2f2f2; --card: #000000; --muted: #19e6e6;
+  --stripe-a: #101010; --stripe-b: #1c1c1c; --scrim: rgba(0,0,0,.9);
+  --chip: #3b3938; --pin: #8f8b89; --wing: rgba(243,242,242,.28);
+  --font: "VT323", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+[data-theme="tt"] body { font-size: 20px; line-height: 1.1; -webkit-font-smoothing: none; }
+[data-theme="tt"] h2, [data-theme="tt"] h3 { font-weight: 400; letter-spacing: 0; }
+[data-theme="tt"] .top { border-bottom: 4px solid var(--tt1); }
+[data-theme="tt"] .key { background: none; border: 0; box-shadow: none; font: 400 24px/1 var(--font); padding: 0 8px; }
+[data-theme="tt"] .key:nth-child(1) { color: var(--tt4); } [data-theme="tt"] .key:nth-child(2) { color: var(--tt2); }
+[data-theme="tt"] .key:nth-child(3) { color: var(--tt1); } [data-theme="tt"] .key:nth-child(4) { color: var(--tt0); }
+[data-theme="tt"] .key:hover, [data-theme="tt"] .key:active { background: currentColor; transform: none; }
+[data-theme="tt"] .key:hover > *, [data-theme="tt"] .key:hover { -webkit-text-fill-color: #000; }
+[data-theme="tt"] .key:hover svg { stroke: #000; }
+[data-theme="tt"] .card { border-color: var(--tc); box-shadow: none; }
+[data-theme="tt"] .card.lifted { box-shadow: 8px 8px 0 var(--tc); }
+[data-theme="tt"] .card .pad { padding: 6px 10px 10px; gap: 6px; }
+[data-theme="tt"] .tt-hd { display: flex; justify-content: space-between; gap: 8px; font-size: 18px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] .tt-hd span:nth-child(2) { color: var(--tt2); margin-right: auto; }
+[data-theme="tt"] .tt-hd span:nth-child(3) { color: var(--tt1); }
+[data-theme="tt"] canvas.mos { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
+[data-theme="tt"] canvas.mos[hidden] { display: none; }
+[data-theme="tt"] .card:hover canvas.mos { opacity: 0; }
+[data-theme="tt"] .slides .count { z-index: 2; background: #000; color: var(--tt1); border: 0; font: 400 18px/1 var(--font); padding: 1px 4px; }
+[data-theme="tt"] .meta { font-size: 18px; line-height: 1; }
+[data-theme="tt"] .meta span + span { display: none; }
+[data-theme="tt"] .card h3 { font-size: 30px; line-height: .95; background: var(--tc); color: #000; margin: 0 -10px; padding: 4px 10px 5px; }
+[data-theme="tt"] .card .sm { font-size: 19px; line-height: 1.05; }
+[data-theme="tt"] .muted { color: var(--tt2); }
+[data-theme="tt"] .card.about, [data-theme="tt"] .card.contact { background: #000; color: var(--fg); }
+[data-theme="tt"] .card.about .pad { padding: 6px 12px 12px; gap: 8px; }
+[data-theme="tt"] .card.about h2, [data-theme="tt"] .card.contact h2 { font-size: 34px; line-height: .95; background: var(--tc); color: #000; margin: 0 -12px; padding: 4px 12px 5px; }
+[data-theme="tt"] .card.about p, [data-theme="tt"] .card.about p + p { font-size: 20px; line-height: 1.08; }
+[data-theme="tt"] .card .socials { font-size: 20px; font-weight: 400; }
+[data-theme="tt"] .card .socials a, [data-theme="tt"] .card.about a { color: var(--tt0); }
+[data-theme="tt"] .modal article { border-color: var(--tt0); box-shadow: none; gap: 14px; }
+[data-theme="tt"] .modal .row { font-size: 20px; }
+[data-theme="tt"] .modal .close { border: 0; color: var(--tt1); font-size: 22px; padding: 0 6px; }
+[data-theme="tt"] .modal .close:hover { background: var(--tt1); color: #000; }
+[data-theme="tt"] .modal h2 { font-size: clamp(40px, 7vw, 72px); line-height: .9; letter-spacing: 0; background: var(--tt0); color: #000; margin: 0 -24px; padding: 6px 24px 8px; }
+[data-theme="tt"] .modal .facts, [data-theme="tt"] .modal article p { font-size: 22px; line-height: 1.1; }
+[data-theme="tt"] .modal .see { font-weight: 400; color: var(--tt3); }
+[data-theme="tt"] .ph { font: 400 16px var(--font); }
+[data-theme="tt"] .sch { font-family: var(--font); }

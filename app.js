@@ -66,13 +66,13 @@
     const t = UI[lang];
     if (id === 'about') {
       const s = D.sobre;
-      return `<div class="pad"><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
+      return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P200</span><span>lesto.cc</span><span></span></div><h2>${t.about}</h2>${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}${socials()}</div>`;
     }
     const p = D.projetos[+id.slice(1)];
     const ph = photosOf(p), vs = videosOf(p);
     const cover = ph[0] || (vs.length ? `https://i.ytimg.com/vi/${vs[0]}/hqdefault.jpg` : '');
     const count = [ph.length > 1 || (ph.length && vs.length) ? ph.length : '', vs.length ? `▶ ${vs.length}` : ''].filter(Boolean).join(' · ');
-    return `<div class="pad">${cover ? `<div class="slides"><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
+    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + +id.slice(1)}</span><span>lesto.cc</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
   function render() {
@@ -80,11 +80,35 @@
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
     $('#k-about').textContent = t.about; $('#k-lang').textContent = t.other;
     $('#k-shuffle').title = t.shuffle; $('#k-shuffle').setAttribute('aria-label', t.shuffle);
-    const tl = theme === 'dark' ? t.light : t.dark;
+    const tl = theme === 'dark' ? 'teletexto' : theme === 'tt' ? t.light : t.dark;
     $('#k-theme').title = tl; $('#k-theme').setAttribute('aria-label', tl);
-    canvas.innerHTML = ids().map((id) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}">${cardHTML(id)}</div>`).join('');
+    canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : 5})">${cardHTML(id)}</div>`).join('');
     canvas.querySelectorAll('.card').forEach((el) => { el.addEventListener('pointerdown', down); el.querySelectorAll('img').forEach((im) => im.addEventListener('load', fitHeight)); });
     if (Object.keys(pos).length) place(); else scatter();
+    mosaics();
+  }
+
+  // tema teletexto: a capa de cada cartão passa a mosaico de 8 cores (difusão de erro); a fotografia aparece ao passar o rato
+  function mosaic(cv) {
+    const im = cv.nextElementSibling; if (!im || !im.complete || !im.naturalWidth || cv.dataset.ok) return;
+    const W = cv.width, H = cv.height, g = cv.getContext('2d', { willReadFrequently: true });
+    const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s, op = (im.style.objectPosition || '50% 50%').split(' ').map((v) => parseFloat(v) / 100);
+    g.drawImage(im, (W - w) * (isNaN(op[0]) ? 0.5 : op[0]), (H - h) * (isNaN(op[1]) ? 0.5 : op[1]), w, h);
+    try {
+      const d = g.getImageData(0, 0, W, H), p = d.data, f = new Float32Array(W * H * 3);
+      for (let i = 0, j = 0; i < p.length; i += 4, j += 3) for (let c = 0; c < 3; c++) f[j + c] = (p[i + c] - 128) * 1.15 + 134;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 3; c++) {
+        const j = (y * W + x) * 3 + c, v = f[j] > 127 ? 255 : 0, e = f[j] - v;
+        p[(y * W + x) * 4 + c] = v;
+        if (x + 1 < W) f[j + 3] += e * 7 / 16;
+        if (y + 1 < H) { if (x > 0) f[j + W * 3 - 3] += e * 3 / 16; f[j + W * 3] += e * 5 / 16; if (x + 1 < W) f[j + W * 3 + 3] += e / 16; }
+      }
+      g.putImageData(d, 0, 0); cv.dataset.ok = '1';
+    } catch (e) { cv.hidden = true; } // sem acesso aos pixels (ficheiro aberto do disco): fica a fotografia
+  }
+  function mosaics() {
+    if (theme !== 'tt') return;
+    canvas.querySelectorAll('canvas.mos').forEach((cv) => { const im = cv.nextElementSibling; if (im && im.complete) mosaic(cv); else if (im) { im.loading = 'eager'; im.addEventListener('load', () => mosaic(cv), { once: true }); } });
   }
 
   function place() {
@@ -220,9 +244,9 @@
   $('#k-shuffle').onclick = scatter;
   $('#k-lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lesto-lang', lang); render(); };
   $('#k-theme').onclick = () => {
-    theme = theme === 'dark' ? 'light' : 'dark'; store.set('lesto-theme', theme);
+    theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'tt' : 'light'; store.set('lesto-theme', theme);
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#171615' : '#f3f2f2';
+    document.querySelector('meta[name=theme-color]').content = theme === 'tt' ? '#000000' : theme === 'dark' ? '#171615' : '#f3f2f2';
     render();
   };
 
