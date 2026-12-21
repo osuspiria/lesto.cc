@@ -1,9 +1,9 @@
 (() => {
   const D = window.LESTO;
   const UI = {
-    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', shuffle: 'baralhar', other: 'en', dark: 'modo escuro', light: 'modo claro',
+    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', shuffle: 'baralhar', align: 'alinhar', top: 'topo', other: 'en', dark: 'modo escuro', light: 'modo claro',
       with: 'com', what: 'o quê', where: 'onde', see: 'ver peça', close: 'fechar', footer: 'eletrónica, programação e sistemas para arte e cultura' },
-    en: { about: 'about', contacts: 'contacts', contact: 'contact', shuffle: 'shuffle', other: 'pt', dark: 'dark mode', light: 'light mode',
+    en: { about: 'about', contacts: 'contacts', contact: 'contact', shuffle: 'shuffle', align: 'align', top: 'top', other: 'pt', dark: 'dark mode', light: 'light mode',
       with: 'with', what: 'what', where: 'where', see: 'see the work', close: 'close', footer: 'electronics, programming and systems for art and culture' }
   };
   const $ = (s) => document.querySelector(s);
@@ -104,7 +104,7 @@
     const en = (D.entrada || {})[lang] || {};
     $('#tt-a').textContent = en.antes || ''; $('#tt-u').textContent = en.unidade || ''; $('#tt-tag').textContent = en.linha || '';
     $('#tt-n').textContent = lang === 'pt' ? '0,99' : '0.99'; ttK = 1; ttTick();
-    $('#k-shuffle').title = t.shuffle; $('#k-shuffle').setAttribute('aria-label', t.shuffle);
+    $('#f-shuffle').textContent = t.shuffle; $('#f-align').textContent = t.align; $('#f-top').textContent = t.top;
     const ig = (D.contacto || {}).instagram; $('#k-ig').hidden = !ig;
     if (ig) { $('#k-ig').href = 'https://instagram.com/' + ig; $('#k-ig').title = 'instagram @' + ig; $('#k-ig').setAttribute('aria-label', 'instagram @' + ig); }
     canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : 5})">${cardHTML(id)}</div>`).join('');
@@ -292,7 +292,10 @@
   // teclas
   $('#k-about').onclick = openAbout;
   // o botão alterna entre espalhado e arrumado
-  $('#k-shuffle').onclick = () => { tidyOn = !tidyOn; store.set('lesto-arrumado', tidyOn ? '1' : ''); arrange(); };
+  // linha de baixo (como as teclas de cor do teletexto): baralhar = espalhar de novo; alinhar = linhas direitas; topo = voltar ao início
+  $('#f-shuffle').onclick = () => { tidyOn = false; store.set('lesto-arrumado', ''); scatter(); };
+  $('#f-align').onclick = () => { tidyOn = true; store.set('lesto-arrumado', '1'); tidy(); };
+  $('#f-top').onclick = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   $('#k-lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lesto-lang', lang); render(); };
 
   new ResizeObserver(() => {

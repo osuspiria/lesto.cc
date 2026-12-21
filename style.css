@@ -224,3 +224,12 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 }
 [data-theme="tt"] a.key { text-decoration: none; }
 [data-theme="tt"] a.key[hidden] { display: none; }
+/* linha de baixo, fixa: teclas de cor do teletexto para a disposição dos cartões */
+.tt-fast { display: none; }
+[data-theme="tt"] .tt-fast { display: flex; gap: 6px 28px; flex-wrap: wrap; position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 8px 24px calc(8px + env(safe-area-inset-bottom)); background: #000; border-top: 4px solid var(--tt1); }
+[data-theme="tt"] .tt-fast button { all: unset; cursor: pointer; font: 400 24px/1 var(--font); padding: 2px 6px; }
+[data-theme="tt"] .tt-fast button:nth-child(1) { color: var(--tt4); } [data-theme="tt"] .tt-fast button:nth-child(2) { color: var(--tt2); }
+[data-theme="tt"] .tt-fast button:nth-child(3) { color: var(--tt1); } [data-theme="tt"] .tt-fast button:nth-child(4) { color: var(--tt0); }
+[data-theme="tt"] .tt-fast button:hover, [data-theme="tt"] .tt-fast button:focus-visible { background: currentColor; -webkit-text-fill-color: #000; outline: none; }
+[data-theme="tt"] body { padding-bottom: 64px; }
+@media (max-width: 640px) { [data-theme="tt"] .tt-fast { padding-left: 16px; padding-right: 16px; justify-content: space-between; } }
