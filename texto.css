@@ -1,0 +1,29 @@
+/* lesto.cc em teletexto: ecrã de 40 × 25 caracteres, 8 cores, fundo preto. Tudo é desenhado por texto.js em linhas (.r). */
+@font-face { font-family: "VT323"; src: url("fontes/vt323.woff2") format("woff2"); font-display: block; }
+:root { --k: #000; --r: #ff2a2a; --g: #1fe51f; --y: #ffee00; --b: #2b2bff; --m: #ff3df2; --c: #19e6e6; --w: #f2f2f2; --ch: 10px; --lh: 20px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: none; }
+body { display: flex; align-items: center; justify-content: center; -webkit-text-size-adjust: 100%; }
+#tv { width: calc(var(--ch) * 40); height: calc(var(--lh) * 25); position: relative; }
+#scr { position: absolute; inset: 0; font: 400 calc(var(--lh) * 1) / var(--lh) "VT323", ui-monospace, Menlo, Consolas, monospace; color: var(--w); white-space: pre; user-select: none; -webkit-user-select: none; cursor: default; overflow: hidden; }
+.r { display: block; height: var(--lh); width: 100%; overflow: hidden; position: relative; }
+.r span, .r a { display: inline-block; width: calc(var(--ch) * var(--n, 1)); height: var(--lh); overflow: hidden; vertical-align: top; text-decoration: none; }
+/* cada carácter ocupa exatamente uma célula: o texto é esticado na horizontal até à largura da célula */
+.r i { display: inline-block; width: var(--ch); text-align: center; font-style: normal; transform: scaleX(var(--sx, 1)); }
+.r.dh { height: calc(var(--lh) * 2); }
+.r.dh > * { height: calc(var(--lh) * 2); }
+.r.dh i { transform: scale(var(--sx, 1), 2); transform-origin: 50% 0; }
+.fk { color: var(--k); } .fr { color: var(--r); } .fg { color: var(--g); } .fy { color: var(--y); } .fb { color: var(--b); } .fm { color: var(--m); } .fc { color: var(--c); } .fw { color: var(--w); }
+.bk { background: var(--k); } .br { background: var(--r); } .bg { background: var(--g); } .by { background: var(--y); } .bb { background: var(--b); } .bm { background: var(--m); } .bc { background: var(--c); } .bw { background: var(--w); }
+.r[data-go], .r [data-go], .r [data-act] { cursor: pointer; }
+.r[data-go]:hover { filter: brightness(1.35); }
+.r [data-go]:hover, .r [data-act]:hover { filter: brightness(1.35); }
+.rule { display: block; height: var(--lh); position: relative; }
+.rule::after { content: ""; position: absolute; left: 0; right: 0; top: 35%; height: 30%; background: currentColor; }
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+/* logótipo e fotografias em mosaico (pixels de meia célula) */
+.mos { display: block; position: relative; width: 100%; }
+.mos canvas, .mos img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.mos img { object-fit: contain; background: #000; image-rendering: auto; }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
