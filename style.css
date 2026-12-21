@@ -197,7 +197,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .card .socials a, [data-theme="tt"] .card.about a { color: var(--tt0); }
 [data-theme="tt"] .modal article { border-color: var(--tt0); box-shadow: none; gap: 14px; }
 [data-theme="tt"] .modal .row { font-size: 20px; }
-[data-theme="tt"] .modal .close { border: 0; color: var(--tt1); font-size: 22px; padding: 0 6px; }
+[data-theme="tt"] .modal .close { white-space: nowrap; flex: none; border: 0; color: var(--tt1); font-size: 22px; padding: 0 6px; }
 [data-theme="tt"] .modal .close:hover { background: var(--tt1); color: #000; }
 [data-theme="tt"] .modal h2 { font-size: clamp(40px, 7vw, 72px); line-height: .9; letter-spacing: 0; background: var(--tt0); color: #000; margin: 0 -24px; padding: 6px 24px 8px; }
 [data-theme="tt"] .modal .facts, [data-theme="tt"] .modal article p { font-size: 22px; line-height: 1.1; }

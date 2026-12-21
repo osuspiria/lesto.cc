@@ -278,7 +278,7 @@
     const lead = p.esquema ? schema(p, true) : ph.length ? `<img src="${esc(ph[0])}" alt="${esc(p.titulo)}">` : vs.length ? ytFrame(vs[0]) : `<div class="ph ph-wide">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`;
     const rest = [...(ph.length || p.esquema ? vs : vs.slice(1)).map(ytFrame), ...ph.slice(p.esquema ? 0 : 1).map((f) => `<img src="${esc(f)}" alt="" loading="lazy">`)];
     modal.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${esc(p.titulo)}">
-      <div class="row"><span>${esc([p.local, tr(p.data)].filter(Boolean).join(' · '))}</span><button class="close" data-close>${t.close} ✕</button></div>
+      <div class="row"><span>${esc([p.local, tr(p.data)].filter(Boolean).join(' · '))}</span><button class="close" data-close>${t.close}</button></div>
       <h2>${esc(p.titulo)}</h2>
       <p class="facts">${[esc(tr(p.tipo)), [esc(p.com), p.link ? `<a class="see" href="${esc(p.link)}" target="_blank" rel="noopener">${t.see} ↗</a>` : ''].filter(Boolean).join(' ')].filter(Boolean).join('<br>')}</p>
       ${lead}
@@ -291,7 +291,7 @@
   function openAbout() {
     const s = D.sobre, t = UI[lang];
     modal.innerHTML = `<article role="dialog" aria-modal="true" aria-label="${t.about}">
-      <div class="row"><span></span><button class="close" data-close>${t.close} ✕</button></div>
+      <div class="row"><span></span><button class="close" data-close>${t.close}</button></div>
       <h2>${t.about}</h2>
       ${(s[lang] || s.pt).map((p) => `<p>${esc(p).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')}</p>`).join('')}
       ${socials()}
