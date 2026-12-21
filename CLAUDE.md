@@ -39,6 +39,7 @@ Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.
 - Mudar texto do "sobre" ou contactos: `sobre` / `contacto` em `conteudo.js`.
+- Entrada fixa no topo (ao lado do logótipo): `entrada` em `conteudo.js` — `unidade` é a palavra depois do número ("≈ 0,98 pessoa", o número oscila e nunca dá 1,00), `linha` é a linha seca por baixo, `frase` é o que os leitores de ecrã leem. Apagar `entrada` esconde-a.
 
 ## Estilo (não alterar sem pedido)
 Fonte Archivo; fundo #f3f2f2 / tinta #201e1d (escuro: #171615 / #f3f2f2); acento rosa #fb72f3; cantos retos, contornos de 2px, sombras sólidas deslocadas. Imagens a cores.

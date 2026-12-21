@@ -75,10 +75,21 @@
     return `<div class="pad">${cover ? `<div class="slides"><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
+  // entrada: a leitura oscila à volta de 1 sem nunca dar 1,00 ("aproximadamente uma pessoa")
+  function whoTick(still) {
+    let v = still === true ? 0.98 : 1 + (Math.random() - 0.5) * 0.14;
+    if (Math.round(v * 100) === 100) v = Math.random() < 0.5 ? 0.99 : 1.01;
+    $('#who-n').textContent = v.toFixed(2).replace('.', lang === 'pt' ? ',' : '.');
+  }
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(whoTick, 1300);
+
   function render() {
     const t = UI[lang];
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
     $('#k-about').textContent = t.about; $('#k-lang').textContent = t.other;
+    const en = D.entrada && D.entrada[lang];
+    $('#who').hidden = !en;
+    if (en) { $('#who-u').textContent = en.unidade; $('#who-tag').textContent = en.linha; $('#who').setAttribute('aria-label', en.frase + ' — ' + en.linha); whoTick(true); }
     $('#k-shuffle').title = t.shuffle; $('#k-shuffle').setAttribute('aria-label', t.shuffle);
     const tl = theme === 'dark' ? t.light : t.dark;
     $('#k-theme').title = tl; $('#k-theme').setAttribute('aria-label', tl);
