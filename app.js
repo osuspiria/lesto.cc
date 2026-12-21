@@ -103,7 +103,9 @@
   // topo em teletexto: logótipo em blocos, "aproximadamente 0,99 pessoa" (o número varia) e data/hora como no cabeçalho de uma página
   const TTG = { l: '100100100100111', e: '111100110100111', s: '111100111001111', t: '111010010010010', o: '111101101101111' };
   const TTD = { pt: [['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']], en: [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']] };
-  (() => { const g = $('#tt-logo').getContext('2d'); g.fillStyle = '#19e6e6'; 'lesto'.split('').forEach((ch, k) => TTG[ch].split('').forEach((b, i) => { if (b === '1') g.fillRect(k * 4 + (i % 3), Math.floor(i / 3), 1, 1); })); })();
+  // à esquerda do nome, o sinal "aproximadamente" (≈) em blocos: duas ondas de 7×2, como o símbolo riscado ao lado de um nome no teletexto
+  const TTM = ['0110001', '1001110', '0000000', '0110001', '1001110'], TTX = 9;
+  (() => { const g = $('#tt-logo').getContext('2d'); g.fillStyle = '#19e6e6'; TTM.forEach((r, y) => r.split('').forEach((b, x) => { if (b === '1') g.fillRect(x, y, 1, 1); })); 'lesto'.split('').forEach((ch, k) => TTG[ch].split('').forEach((b, i) => { if (b === '1') g.fillRect(TTX + k * 4 + (i % 3), Math.floor(i / 3), 1, 1); })); })();
   let ttK = 0;
   function ttTick() {
     if (theme !== 'tt') return;

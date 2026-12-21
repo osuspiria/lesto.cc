@@ -206,7 +206,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 /* topo em teletexto: em vez do osciloscópio, logótipo em blocos + "aproximadamente 0,99 pessoa" + data e hora */
 [data-theme="tt"] .scope { display: none; }
 [data-theme="tt"] .tt-top { display: flex; align-items: center; gap: 18px; margin-right: auto; min-width: 0; flex: 1 1 auto; }
-[data-theme="tt"] #tt-logo { width: 190px; height: 60px; image-rendering: pixelated; flex: none; }
+[data-theme="tt"] #tt-logo { width: 280px; height: 60px; image-rendering: pixelated; flex: none; }
 [data-theme="tt"] .tt-lines { min-width: 0; }
 [data-theme="tt"] .tt-top p { margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; }
 [data-theme="tt"] #tt-who { color: var(--tt1); }
@@ -218,7 +218,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] #tt-clock { color: var(--tt1); }
 @media (max-width: 640px) {
   [data-theme="tt"] .tt-top { flex: 1 1 100%; flex-direction: column; align-items: flex-start; gap: 10px; }
-  [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 19 / 5.6; }
+  [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 28 / 5.6; }
   [data-theme="tt"] .tt-top p { font-size: 22px; }
 }
 [data-theme="tt"] a.key { text-decoration: none; }
