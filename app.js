@@ -1,9 +1,9 @@
 (() => {
   const D = window.LESTO;
   const UI = {
-    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', shuffle: 'baralhar', other: 'EN', dark: 'modo escuro', light: 'modo claro',
+    pt: { about: 'sobre', contacts: 'contactos', contact: 'contacto', shuffle: 'baralhar', other: 'en', dark: 'modo escuro', light: 'modo claro',
       with: 'com', what: 'o quê', where: 'onde', see: 'ver peça', close: 'fechar', footer: 'eletrónica, programação e sistemas para arte e cultura' },
-    en: { about: 'about', contacts: 'contacts', contact: 'contact', shuffle: 'shuffle', other: 'PT', dark: 'dark mode', light: 'light mode',
+    en: { about: 'about', contacts: 'contacts', contact: 'contact', shuffle: 'shuffle', other: 'pt', dark: 'dark mode', light: 'light mode',
       with: 'with', what: 'what', where: 'where', see: 'see the work', close: 'close', footer: 'electronics, programming and systems for art and culture' }
   };
   const $ = (s) => document.querySelector(s);
