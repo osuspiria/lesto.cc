@@ -182,7 +182,6 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .tt-hd span:nth-child(2) { color: var(--tt1); }
 [data-theme="tt"] canvas.mos { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; }
 [data-theme="tt"] canvas.mos[hidden] { display: none; }
-[data-theme="tt"] .card:hover canvas.mos { opacity: 0; }
 [data-theme="tt"] .slides .count { z-index: 2; background: #000; color: var(--tt1); border: 0; font: 400 18px/1 var(--font); padding: 1px 4px; }
 [data-theme="tt"] .meta { font-size: 18px; line-height: 1; }
 [data-theme="tt"] .meta span + span { display: none; }
