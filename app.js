@@ -93,6 +93,8 @@
       el.style.width = cardW(id) + 'px';
       el.style.transform = `translate(${Math.round(p.x)}px,${Math.round(p.y)}px) rotate(${drag && drag.id === id && (drag.moved || drag.armed) ? 0 : p.r}deg)`;
       el.style.zIndex = p.z;
+      // tom do acento (sombra) conforme o sítio do cartão: azul à esquerda/em cima, violeta à direita/em baixo
+      el.style.setProperty('--t', Math.max(0, Math.min(1, 0.7 * (p.x + cardW(id) / 2) / (width || 1) + 0.3 * Math.min(1, p.y / 900))).toFixed(3));
     });
     fitHeight();
   }
@@ -262,7 +264,7 @@
   const svg = svgEl('svg', { class: 'webs' }); document.body.appendChild(svg);
   const webs = [], splats = [];
   [0, 1].map((i) => {
-    const g = svgEl('g', {}, svg), col = i ? 'var(--pink)' : 'var(--fg)';
+    const g = svgEl('g', {}, svg), col = i ? 'var(--accent)' : 'var(--fg)';
     webs.push(svgEl('path', { fill: 'none', 'stroke-width': 1.6, 'stroke-linecap': 'round', style: `stroke:${col}` }, g));
     webs.push(svgEl('path', { fill: 'none', 'stroke-width': 0.7, 'stroke-opacity': 0.55, 'stroke-dasharray': '6 3', style: `stroke:${col}` }, g));
     const s = svgEl('g', { style: 'opacity:0' }, g);

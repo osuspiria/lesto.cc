@@ -41,4 +41,4 @@ Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em
 - Mudar texto do "sobre" ou contactos: `sobre` / `contacto` em `conteudo.js`.
 
 ## Estilo (não alterar sem pedido)
-Fonte Archivo; fundo #f3f2f2 / tinta #201e1d (escuro: #171615 / #f3f2f2); acento rosa #fb72f3; cantos retos, contornos de 2px, sombras sólidas deslocadas. Imagens a cores.
+Fonte Archivo; fundo #f3f2f2 / tinta #201e1d (escuro: #171615 / #f3f2f2); acento em espectro azul-escuro → violeta (#130949 → #2c1292 → #5c1fb9 → #6c26c3): degradé nas superfícies grandes (`--grad`), sombra de cada cartão com um tom conforme a posição (`--acc-a` → `--acc-b`), tom do meio `--accent` #5c1fb9 (tema escuro: tons mais claros), texto por cima #f3f2f2; cantos retos, contornos de 2px, sombras sólidas deslocadas. Imagens a cores.
