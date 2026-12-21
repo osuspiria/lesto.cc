@@ -18,6 +18,12 @@
   let pos = {}, z = 10, width = 0, drag = null;
 
   const ids = () => [...D.projetos.map((_, i) => 'p' + i), 'about'];
+  // ordem por data, do mais recente para o mais antigo (lê o ano e o mês de `data.pt`; sem data fica pela ordem do ficheiro)
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const quando = (p) => { const d = String((p.data && p.data.pt) || '').toLowerCase(), y = /(\d{4})/.exec(d), m = MESES.findIndex((k) => d.includes(k)); return y ? +y[1] * 12 + Math.max(0, m) : -1; };
+  const byDate = () => D.projetos.map((p, i) => i).sort((a, b) => quando(D.projetos[b]) - quando(D.projetos[a]) || a - b);
+  const rank = (id) => byDate().indexOf(+id.slice(1));
+  const sorted = () => [...byDate().map((i) => 'p' + i), 'about'];
   const cardW = (id) => Math.min(W[id] || 250, Math.max(200, width - 48));
 
   const photosOf = (p) => [...(p.foto ? [p.foto] : []), ...(p.fotos || [])].filter(Boolean);
@@ -72,7 +78,7 @@
     const ph = photosOf(p), vs = videosOf(p);
     const cover = ph[0] || (vs.length ? `https://i.ytimg.com/vi/${vs[0]}/hqdefault.jpg` : '');
     const count = [ph.length > 1 || (ph.length && vs.length) ? ph.length : '', vs.length ? `▶ ${vs.length}` : ''].filter(Boolean).join(' · ');
-    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + +id.slice(1)}</span><span>lesto.cc</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
+    return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + rank(id)}</span><span>lesto.cc</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
   // topo em teletexto: logótipo em blocos, "aproximadamente 0,99 pessoa" (o número varia) e data/hora como no cabeçalho de uma página
@@ -151,8 +157,11 @@
     const cols = Math.max(1, Math.floor((width - 32) / 310));
     const cellW = (width - 32) / cols;
     const els = {}; canvas.querySelectorAll('.card').forEach((el) => { els[el.dataset.id] = el; el.style.width = cardW(el.dataset.id) + 'px'; });
-    const order = ids().sort(() => Math.random() - 0.5);
-    if (narrow) { order.splice(order.indexOf('about'), 1); order.unshift('about'); }
+    // espalhado, mas com ordem no tempo: o mais recente fica perto do início e por cima; o mais antigo vai para o fundo.
+    // (vizinhos trocam de lugar de vez em quando, para não sair sempre igual; o "sobre" entra num sítio ao acaso do início)
+    const order = sorted().filter((id) => id !== 'about');
+    for (let i = 0; i < order.length - 1; i++) if (Math.random() < 0.3) { const t = order[i]; order[i] = order[i + 1]; order[i + 1] = t; i++; }
+    order.splice(narrow ? 0 : 1 + Math.floor(Math.random() * Math.min(3, order.length)), 0, 'about');
     // inclinação: ângulos bem diferentes entre cartões (quase direito até bem torto) e o lado a mudar quase sempre de um para o seguinte
     let sgn = Math.random() < 0.5 ? -1 : 1;
     const tilt = () => { if (Math.random() < 0.7) sgn = -sgn; const m = narrow ? 0.8 + Math.random() * 4.2 : 1 + Math.random() * 8; return +(sgn * m).toFixed(2); };
@@ -168,6 +177,8 @@
       });
       rowTop += rowH + (narrow ? 28 : 48);
     }
+    // por cima fica o mais recente
+    const z0 = z, byAge = sorted(); order.forEach((id) => { pos[id].z = z0 + order.length - byAge.indexOf(id); }); z = z0 + order.length;
     place();
   }
   // arrumado: os mesmos cartões em colunas direitas, sem inclinação, pela ordem do conteúdo (projetos do mais recente para o mais antigo, "sobre" no fim)
@@ -180,7 +191,7 @@
     canvas.querySelectorAll('.card').forEach((el) => { els[el.dataset.id] = el; el.style.width = cardW(el.dataset.id) + 'px'; });
     // linhas direitas: cada linha começa onde acaba o cartão mais alto da anterior
     let col = 0, top = 32, rowH = 0;
-    ids().forEach((id) => {
+    sorted().forEach((id) => {
       const span = Math.min(cols, Math.ceil((cardW(id) + gap) / (colW + gap)));
       if (col + span > cols) { col = 0; top += rowH + gap; rowH = 0; }
       pos[id] = { x: left + col * (colW + gap), y: top, r: 0, z: ++z };
