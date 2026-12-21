@@ -36,6 +36,9 @@ Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em
 - `cada`: segundos entre envios (relógio real). Nesse ritmo sai um impulso do primeiro nó e percorre as ligações; no canto aparece a contagem até ao próximo.
 - `nos`: `{ id, de, via, x, y, t }` — `de` é o nó de onde vem a ligação (o primeiro não tem), `via` é a legenda da ligação (só aparece na janela; opcional), `x` de 0 a 1 (posição horizontal do centro), `y` é a linha (0, 1, 2…), `t` é o texto (string ou `{ pt, en }`), curto e em minúsculas.
 
+## Versão em teletexto (experiência)
+`texto.html` + `texto.css` + `texto.js`: o mesmo `conteudo.js` desenhado como teletexto (ecrã de 40 × 25 caracteres, 8 cores, letra VT323 em `fontes/`). Páginas: 100 índice, 101… projetos (pela ordem de `projetos`), 200 sobre, 300 contacto, 400 log, 900 volta aos cartões. Não precisa de alterações quando se acrescenta um projeto. As fotos aparecem primeiro em mosaico de 8 cores (difusão de erro); "revelar" mostra a fotografia.
+
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.
 - Mudar texto do "sobre" ou contactos: `sobre` / `contacto` em `conteudo.js`.
