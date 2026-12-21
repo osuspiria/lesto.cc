@@ -37,7 +37,7 @@ Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em
 - `nos`: `{ id, de, via, x, y, t }` — `de` é o nó de onde vem a ligação (o primeiro não tem), `via` é a legenda da ligação (só aparece na janela; opcional), `x` de 0 a 1 (posição horizontal do centro), `y` é a linha (0, 1, 2…), `t` é o texto (string ou `{ pt, en }`), curto e em minúsculas.
 
 ## Tema teletexto (experiência)
-Terceiro estado do botão de tema (claro → escuro → teletexto), `data-theme="tt"`: os mesmos cartões, mas cada um como um pequeno ecrã de teletexto — fundo preto, letra VT323 (`fontes/`), número de página no topo (P101… pela ordem de `projetos`, P200 = sobre), faixa de cor com o título, capa em mosaico de 8 cores (a fotografia aparece ao passar o rato e na janela). Regras no fim de `style.css`; o mosaico é desenhado por `mosaic()` em `app.js`. Não precisa de alterações quando se acrescenta um projeto.
+Terceiro estado do botão de tema (claro → escuro → teletexto), `data-theme="tt"`: os mesmos cartões, mas cada um como um pequeno ecrã de teletexto — fundo preto, letra VT323 (`fontes/`), número de página no topo (P101… pela ordem de `projetos`, P200 = sobre), faixa de cor com o título, capa em mosaico de 8 cores (a fotografia aparece ao passar o rato e na janela). No topo, em vez do osciloscópio: logótipo em blocos, "aproximadamente 0,99 pessoa" (textos em `entrada` no `conteudo.js`; o número varia e nunca dá 1,00) e data e hora. Regras no fim de `style.css`; o mosaico é desenhado por `mosaic()` em `app.js`. Não precisa de alterações quando se acrescenta um projeto.
 
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.

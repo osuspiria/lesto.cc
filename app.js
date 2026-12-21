@@ -75,10 +75,29 @@
     return `<div class="pad"><div class="tt-hd" aria-hidden="true"><span>P${101 + +id.slice(1)}</span><span>lesto.cc</span><span>${esc(tr(p.data))}</span></div>${cover ? `<div class="slides"><canvas class="mos" width="120" height="90" aria-hidden="true"></canvas><img class="on"${p.capaPos ? ` style="object-position:${esc(p.capaPos)}"` : ''} src="${esc(cover)}" alt="${esc(p.titulo)}" draggable="false" loading="lazy">${count ? `<span class="count">${count}</span>` : ''}</div>` : p.esquema ? schema(p) : `<div class="ph">${lang === 'pt' ? 'foto' : 'photo'} · ${esc(p.titulo)}</div>`}<div class="meta"><span>${esc(p.local)}</span><span>${esc(tr(p.data))}</span></div><h3>${esc(p.titulo)}</h3><p class="sm">${esc(tr(p.tipo))}<br><span class="muted">${esc(p.com)}</span></p></div>`;
   }
 
+  // topo em teletexto: logótipo em blocos, "aproximadamente 0,99 pessoa" (o número varia) e data/hora como no cabeçalho de uma página
+  const TTG = { l: '100100100100111', e: '111100110100111', s: '111100111001111', t: '111010010010010', o: '111101101101111' };
+  const TTD = { pt: [['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']], en: [['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']] };
+  (() => { const g = $('#tt-logo').getContext('2d'); g.fillStyle = '#19e6e6'; 'lesto'.split('').forEach((ch, k) => TTG[ch].split('').forEach((b, i) => { if (b === '1') g.fillRect(k * 4 + (i % 3), Math.floor(i / 3), 1, 1); })); })();
+  let ttK = 0;
+  function ttTick() {
+    if (theme !== 'tt') return;
+    const d = new Date(), p2 = (v) => String(v).padStart(2, '0'), n = TTD[lang];
+    $('#tt-clock').textContent = `${n[0][d.getDay()]} ${p2(d.getDate())} ${n[1][d.getMonth()]} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    if (ttK++ % 2 === 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let v = 1 + (Math.random() - 0.5) * 0.14; if (Math.round(v * 100) === 100) v = Math.random() < 0.5 ? 0.99 : 1.01;
+      $('#tt-n').textContent = v.toFixed(2).replace('.', lang === 'pt' ? ',' : '.');
+    }
+  }
+  setInterval(ttTick, 1000);
+
   function render() {
     const t = UI[lang];
     document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
     $('#k-about').textContent = t.about; $('#k-lang').textContent = t.other;
+    const en = (D.entrada || {})[lang] || {};
+    $('#tt-a').textContent = en.antes || ''; $('#tt-u').textContent = en.unidade || ''; $('#tt-tag').textContent = en.linha || '';
+    $('#tt-n').textContent = lang === 'pt' ? '0,99' : '0.99'; ttK = 1; ttTick();
     $('#k-shuffle').title = t.shuffle; $('#k-shuffle').setAttribute('aria-label', t.shuffle);
     const tl = theme === 'dark' ? 'teletexto' : theme === 'tt' ? t.light : t.dark;
     $('#k-theme').title = tl; $('#k-theme').setAttribute('aria-label', tl);

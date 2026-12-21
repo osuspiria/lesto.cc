@@ -156,7 +156,7 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 
 /* ---- tema teletexto (3.º estado do botão de tema): os mesmos cartões, cada um como um pequeno ecrã de teletexto ---- */
 @font-face { font-family: "VT323"; src: url("fontes/vt323.woff2") format("woff2"); font-display: swap; }
-.tt-hd, canvas.mos { display: none; }
+.tt-hd, canvas.mos, .tt-top { display: none; }
 [data-theme="tt"] {
   --tt0: #19e6e6; --tt1: #ffee00; --tt2: #1fe51f; --tt3: #ff3df2; --tt4: #ff2a2a; --tt5: #f2f2f2;
   --pink: #ff3df2; --ink: #000000;
@@ -205,3 +205,19 @@ svg.sch.big { border: 2px solid var(--fg); background-size: 16px 16px; }
 [data-theme="tt"] .modal .see { font-weight: 400; color: var(--tt3); }
 [data-theme="tt"] .ph { font: 400 16px var(--font); }
 [data-theme="tt"] .sch { font-family: var(--font); }
+/* topo em teletexto: em vez do osciloscópio, logótipo em blocos + "aproximadamente 0,99 pessoa" + data e hora */
+[data-theme="tt"] .scope { display: none; }
+[data-theme="tt"] .tt-top { display: flex; align-items: center; gap: 18px; margin-right: auto; min-width: 0; flex: 1 1 auto; }
+[data-theme="tt"] #tt-logo { width: 190px; height: 60px; image-rendering: pixelated; flex: none; }
+[data-theme="tt"] .tt-lines { min-width: 0; }
+[data-theme="tt"] .tt-top p { margin: 0; font-size: 24px; line-height: 1; white-space: nowrap; }
+[data-theme="tt"] #tt-who { color: var(--tt1); }
+[data-theme="tt"] #tt-n { font-weight: 400; color: #000; background: var(--tt1); padding: 0 4px; font-variant-numeric: tabular-nums; }
+[data-theme="tt"] #tt-tag { color: var(--fg); margin-top: 6px; }
+[data-theme="tt"] #tt-clock { color: var(--tt1); margin-left: auto; padding: 0 12px; align-self: flex-start; }
+@media (max-width: 1000px) { [data-theme="tt"] #tt-clock { display: none; } }
+@media (max-width: 640px) {
+  [data-theme="tt"] .tt-top { flex: 1 1 100%; flex-direction: column; align-items: flex-start; gap: 10px; }
+  [data-theme="tt"] #tt-logo { width: 100%; height: auto; aspect-ratio: 19 / 5.6; }
+  [data-theme="tt"] .tt-top p { font-size: 22px; }
+}
