@@ -39,6 +39,9 @@ Um projeto pode ter um campo `esquema`: caixas ligadas por linhas, desenhadas em
 ## Tema teletexto (experiência)
 Terceiro estado do botão de tema (claro → escuro → teletexto), `data-theme="tt"`: os mesmos cartões, mas cada um como um pequeno ecrã de teletexto — fundo preto, letra VT323 (`fontes/`), número de página no topo (P101… pela ordem de `projetos`, P200 = sobre), faixa de cor com o título, capa em mosaico de 8 cores (a fotografia aparece ao passar o rato e na janela). No topo, em vez do osciloscópio: logótipo em blocos, "aproximadamente 0,99 pessoa" (textos em `entrada` no `conteudo.js`; o número varia e nunca dá 1,00; `linha` é uma segunda linha opcional, agora vazia) e data e hora. Regras no fim de `style.css`; o mosaico é desenhado por `mosaic()` em `app.js`. Não precisa de alterações quando se acrescenta um projeto.
 
+## Espalhado / arrumado
+O botão de baralhar alterna entre os cartões espalhados (inclinados, ao acaso) e arrumados (linhas direitas, sem inclinação, pela ordem de `projetos`, com o "sobre" no fim). A escolha fica guardada no browser. Por omissão: espalhado.
+
 ## Outros pedidos comuns
 - Editar/remover projeto: edita/apaga o bloco correspondente em `conteudo.js`.
 - Mudar texto do "sobre" ou contactos: `sobre` / `contacto` em `conteudo.js`.

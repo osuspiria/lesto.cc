@@ -102,8 +102,8 @@
     const tl = theme === 'dark' ? 'teletexto' : theme === 'tt' ? t.light : t.dark;
     $('#k-theme').title = tl; $('#k-theme').setAttribute('aria-label', tl);
     canvas.innerHTML = ids().map((id, i) => `<div class="card ${id[0] === 'p' ? 'project' : id}" data-id="${id}" style="--tc:var(--tt${id[0] === 'p' ? i % 5 : 5})">${cardHTML(id)}</div>`).join('');
-    canvas.querySelectorAll('.card').forEach((el) => { el.addEventListener('pointerdown', down); el.querySelectorAll('img').forEach((im) => im.addEventListener('load', fitHeight)); });
-    if (Object.keys(pos).length) place(); else scatter();
+    canvas.querySelectorAll('.card').forEach((el) => { el.addEventListener('pointerdown', down); el.querySelectorAll('img').forEach((im) => im.addEventListener('load', () => (tidyOn ? tidy() : fitHeight()))); });
+    if (Object.keys(pos).length && !tidyOn) place(); else arrange();
     mosaics();
   }
 
@@ -170,6 +170,26 @@
     }
     place();
   }
+  // arrumado: os mesmos cartões em colunas direitas, sem inclinação, pela ordem do conteúdo (projetos do mais recente para o mais antigo, "sobre" no fim)
+  let tidyOn = store.get('lesto-arrumado') === '1';
+  function tidy() {
+    width = canvas.offsetWidth || window.innerWidth;
+    const gap = width < 640 ? 20 : 28, colW = Math.min(250, Math.max(200, width - 48));
+    const cols = Math.max(1, Math.floor((width - 32 + gap) / (colW + gap))), left = Math.max(16, (width - (cols * colW + (cols - 1) * gap)) / 2);
+    const els = {};
+    canvas.querySelectorAll('.card').forEach((el) => { els[el.dataset.id] = el; el.style.width = cardW(el.dataset.id) + 'px'; });
+    // linhas direitas: cada linha começa onde acaba o cartão mais alto da anterior
+    let col = 0, top = 32, rowH = 0;
+    ids().forEach((id) => {
+      const span = Math.min(cols, Math.ceil((cardW(id) + gap) / (colW + gap)));
+      if (col + span > cols) { col = 0; top += rowH + gap; rowH = 0; }
+      pos[id] = { x: left + col * (colW + gap), y: top, r: 0, z: ++z };
+      rowH = Math.max(rowH, els[id] ? els[id].offsetHeight : 300); col += span;
+    });
+    place();
+  }
+  const arrange = () => (tidyOn ? tidy() : scatter());
+
   function clampAll() {
     width = canvas.offsetWidth;
     Object.keys(pos).forEach((id) => { pos[id].x = Math.max(16, Math.min(width - cardW(id) - 16, pos[id].x)); });
@@ -260,7 +280,8 @@
 
   // teclas
   $('#k-about').onclick = openAbout;
-  $('#k-shuffle').onclick = scatter;
+  // o botão alterna entre espalhado e arrumado
+  $('#k-shuffle').onclick = () => { tidyOn = !tidyOn; store.set('lesto-arrumado', tidyOn ? '1' : ''); arrange(); };
   $('#k-lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lesto-lang', lang); render(); };
   $('#k-theme').onclick = () => {
     theme = theme === 'light' ? 'dark' : theme === 'dark' ? 'tt' : 'light'; store.set('lesto-theme', theme);
@@ -271,7 +292,7 @@
 
   new ResizeObserver(() => {
     const w = canvas.offsetWidth; if (!w || w === width) return;
-    if (Math.abs(w - width) > 120) scatter(); else clampAll();
+    if (tidyOn || Math.abs(w - width) > 120) arrange(); else clampAll();
   }).observe(canvas);
 
   render();
