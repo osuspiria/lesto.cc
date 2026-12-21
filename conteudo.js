@@ -11,17 +11,17 @@ window.LESTO = {
   sobre: {
     pt: [
       'oleg genchev-yermak (nikolaev, 1993).',
-      'software e eletrónica para instalações e colaborações com artistas.',
+      'tens uma ideia e ainda não sabes como a pôr a funcionar? escreve-me.',
       'membro do coletivo kindergarten.',
       'isto é um arquivo.',
-      'escreve-me: ping@lesto.cc'
+      'ping@lesto.cc'
     ],
     en: [
       'oleg genchev-yermak (nikolaev, 1993).',
-      'software and electronics for installations and collaborations with artists.',
+      'got an idea and don’t know yet how to make it work? write to me.',
       'member of the kindergarten collective.',
       'this is an archive.',
-      'write to me: ping@lesto.cc'
+      'ping@lesto.cc'
     ]
   },
 
