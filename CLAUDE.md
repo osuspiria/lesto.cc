@@ -5,6 +5,7 @@ Site estático (HTML + CSS + JavaScript, sem build). Publicado no GitHub Pages a
 ## Ficheiros
 - `conteudo.js` — **todo o conteúdo**: nome, sobre, contacto e a lista `projetos`. Quase todos os pedidos mexem só aqui.
 - `fotos/` — imagens dos projetos.
+- `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` — ícone do site: a pessoa em blocos do logótipo (sem o pé), azul-ciano sobre preto.
 - `index.html`, `style.css`, `app.js` — estrutura, estilo e comportamento. Não mexer salvo pedido explícito.
 
 ## Acrescentar um cartão de projeto
