@@ -87,7 +87,7 @@ window.LESTO = {
       data: { pt: '2024', en: '2024' },
       tipo: { pt: 'apoio criação website e infra', en: 'support with website creation and infra' },
       com: 'Constança Veiga',
-      link: 'https://muro265.pt', fotos: ['fotos/muro265-0.jpg'], texto: { pt: '', en: '' }
+      link: 'https://muro265.pt', fotos: ['fotos/muro265-1.jpg', 'fotos/muro265-0.jpg'], texto: { pt: '', en: '' }
     },
     {
       titulo: 'cacifo',
